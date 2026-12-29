@@ -1,51 +1,63 @@
-<uno-header></uno-header>
-<div class="container">
+﻿<uno-header></uno-header>
+<div class="container page-shell rules-page">
+    <div class="rules-card">
+        <p class="rules-kicker">GANO</p>
+        <h1 class="rules-title">{{ lang.t('rules') }}</h1>
 
+        <section class="rules-section">
+            <h2>{{ lang.t('rules_goal_title') }}</h2>
+            <p>{{ lang.t('rules_goal') }}</p>
+        </section>
 
-    <h2>Goal</h2>
-    <p>The goal of Uno is to be the first player to get rid of all your cards. The first player to play all their cards wins the game.</p>
-
-    <h2>Setting Up</h2>
-    <ul>
-        <li>Each player starts with 7 cards.</li>
-        <li>The remaining cards form a draw pile. The top card of the draw pile is turned over to start the discard pile.</li>
-    </ul>
-
-    <h2>Cards and How They Work</h2>
-    <p>There are different colored and numbered cards, as well as special action cards:</p>
-    <ul>
-        <li><span class="highlight ">Number Cards</span>: Cards numbered from 0 to 9 in four colors (Red, Yellow, Green, Blue).</li>
-        <li><span class="highlight ">Action Cards</span>:
+        <section class="rules-section">
+            <h2>{{ lang.t('rules_setup_title') }}</h2>
             <ul>
-                <li><strong>Skip</strong>: The next player loses their turn.</li>
-                <li><strong>Reverse</strong>: Reverses the direction of play.</li>
-                <li><strong>Draw Two</strong>: The next player must draw 2 cards and lose their turn.</li>
+                <li>{{ lang.t('rules_setup_1') }}</li>
+                <li>{{ lang.t('rules_setup_2') }}</li>
             </ul>
-        </li>
-        <li><span class="highlight ">Wild Cards</span>:
+        </section>
+
+        <section class="rules-section">
+            <h2>{{ lang.t('rules_cards_title') }}</h2>
+            <p>{{ lang.t('rules_cards_num') }}</p>
             <ul>
-                <li><strong>Wild Card</strong>: The player chooses the color to play.</li>
-                <li><strong>Wild Draw Four</strong>: The player chooses the color and forces the next player to draw 4 cards.</li>
+                <li><span class="highlight">{{ lang.t('rules_cards_action') }}</span>
+                    <ul>
+                        <li><strong>Skip / Passe</strong> — {{ lang.t('rules_skip') }}</li>
+                        <li><strong>Reverse / Inversion</strong> — {{ lang.t('rules_reverse') }}</li>
+                        <li><strong>+2</strong> — {{ lang.t('rules_draw2') }}</li>
+                    </ul>
+                </li>
+                <li><span class="highlight">{{ lang.t('rules_wild') }}</span>
+                    <ul>
+                        <li><strong>Wild / Joker</strong> — {{ lang.t('rules_wild_choose') }}</li>
+                        <li><strong>Wild +4</strong> — {{ lang.t('rules_wild4') }}</li>
+                    </ul>
+                </li>
             </ul>
-        </li>
-    </ul>
+        </section>
 
-    <h2>How to Play</h2>
-    <ul>
-        <li>Players take turns. On each turn, a player must play a card that matches the color or number of the card on top of the discard pile.</li>
-        <li>If a player cannot play a card, they must draw a card from the draw pile. If the drawn card can be played, they play it immediately. If not, their turn ends.</li>
-    </ul>
+        <section class="rules-section">
+            <h2>{{ lang.t('rules_how_title') }}</h2>
+            <ul>
+                <li>{{ lang.t('rules_how_1') }}</li>
+                <li>{{ lang.t('rules_how_2') }}</li>
+            </ul>
+        </section>
 
-    <h2>The "Uno " Call</h2>
-    <p>When a player has only one card left, they must call out "Uno! " before playing their last card. If a player forgets and another player catches it, they must draw two cards as a penalty.</p>
+        <section class="rules-section">
+            <h2>{{ lang.t('rules_uno_title') }}</h2>
+            <p>{{ lang.t('rules_uno_text') }}</p>
+            <p class="rules-hint"><i class="fas fa-info-circle me-2"></i>{{ lang.t('rules_uno_btn_hint') }}</p>
+            <button class="btn gano-btn-uno-demo" type="button" disabled>
+                <i class="fas fa-bullhorn me-2"></i>{{ lang.t('say_uno') }}
+            </button>
+        </section>
 
-    <p>To remind you to say "Uno ", a button will appear when you have two cards left. If you do not click it to call "Uno " when required, you will draw a card as a penalty.</p>
-
-    <button class="btn btn-lg btn-warning text-white">
-      <i class="fas fa-volume-up me-2"></i> Say "Uno"
-    </button>
-
-    <h2>End of the Game</h2>
-    <p>The game ends when a player gets rid of all their cards. They score points based on the cards left in the other players' hands.</p>
+        <section class="rules-section rules-section-last">
+            <h2>{{ lang.t('rules_end_title') }}</h2>
+            <p>{{ lang.t('rules_end') }}</p>
+        </section>
+    </div>
 </div>
 <uno-footer></uno-footer>

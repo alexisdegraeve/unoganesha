@@ -1,22 +1,124 @@
-@use '.././.././../styles' as *;
-.cardsolo {
-    .uno-playcard .carduno {
-        height: 20rem;
-        width: 15rem;
-        pointer-events: none;
-        background-color: #fff;
-    }
+﻿@use '.././.././../styles' as *;
+
+.welcome-page {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+}
+
+.welcome-hero {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2rem;
+    align-items: center;
+}
+
+.welcome-kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.35em;
+    font-size: 0.75rem;
+    color: rgba(255, 248, 231, 0.7);
+    margin-bottom: 0.75rem;
+}
+
+.welcome-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    color: #fff;
+    margin-bottom: 1rem;
+    line-height: 1.1;
 }
 
 .title-gano {
     -webkit-text-stroke-width: 0.01em;
     -webkit-text-stroke-color: #fff;
-    font-weight: bold;
-    font-size: 2.5rem;
-    outline-width: thick;
-    background: linear-gradient(to bottom, white, $color-yellow);
+    font-weight: 800;
+    background: linear-gradient(to bottom, #fff 20%, $color-yellow 100%);
     -webkit-background-clip: text;
-    /* Nécessaire pour les navigateurs Webkit (Chrome, Safari) */
     color: transparent;
-    /* Le texte devient transparent, mais le dégradé est visible */
+}
+
+.welcome-lead {
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.92);
+    margin-bottom: 1.75rem;
+    max-width: 32rem;
+}
+.welcome-sub { color: rgba(255, 248, 231, 0.75); font-size: 1rem; }
+
+.welcome-note {
+    background: rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(255, 235, 59, 0.18);
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    max-width: 34rem;
+    color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(2px);
+}
+.welcome-note-label {
+    display: inline-block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: $color-yellow;
+    margin-bottom: 0.35rem;
+}
+
+.welcome-card-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-launch {
+    position: relative;
+    background: none;
+    border: none;
+    padding: 1rem;
+    cursor: pointer;
+    border-radius: 24px;
+    transition: transform 0.25s ease;
+}
+.card-launch:hover { transform: translateY(-6px) scale(1.01); }
+.card-launch:focus-visible { outline: 2px solid $color-yellow; outline-offset: 6px; }
+.card-launch-starting { transform: scale(0.98); }
+
+.card-glow {
+    position: absolute;
+    inset: 10% 15%;
+    background: radial-gradient(circle, rgba(255, 235, 59, 0.28) 0%, rgba(255, 235, 59, 0) 70%);
+    filter: blur(10px);
+    pointer-events: none;
+}
+
+.card-launch .uno-playcard .carduno {
+    height: 20rem;
+    width: 14rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.play-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+    color: $color-yellow;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+.play-hint-starting { color: rgba(255,255,255,0.8); }
+
+@media (max-width: 991px) {
+    .welcome-page { align-items: flex-start; padding-top: 2rem; }
+    .welcome-hero { grid-template-columns: 1fr; gap: 1.5rem; text-align: center; }
+    .welcome-lead, .welcome-note { margin-left: auto; margin-right: auto; }
+    .welcome-card-area { order: -1; }
+    .card-launch .uno-playcard .carduno { height: 17rem; width: 12rem; }
+}
+
+@media (max-width: 480px) {
+    .card-launch .uno-playcard .carduno { height: 15rem; width: 10.5rem; }
 }

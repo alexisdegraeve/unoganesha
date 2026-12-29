@@ -1,27 +1,30 @@
-<uno-header></uno-header>
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-md-auto">
-            <div class="cardsolo mt-4 d-flex justify-content-center">
-                <a [routerLink]="'/game'" class="btn">
-                    <uno-playcard [card]="card" class="uno-playcard" [autoAnimation]=true></uno-playcard>
-                </a>
+﻿<uno-header></uno-header>
+<div class="container page-shell welcome-page">
+    <div class="welcome-hero">
+        <div class="welcome-copy">
+            <p class="welcome-kicker">Ganesh &bull; Uno</p>
+            <h1 class="welcome-title">{{ lang.t('welcome_title') }} <span class="title-gano">GANO</span></h1>
+            <p class="welcome-lead">{{ lang.t('welcome_ready') }}<br><span class="welcome-sub">{{ lang.t('welcome_click') }}</span></p>
+
+            <div class="welcome-note">
+                <span class="welcome-note-label">{{ lang.t('welcome_quezako') }}</span>
+                <p class="mb-0"><strong>GANO</strong> {{ lang.t('welcome_quezako_text') }}</p>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="welcome-message text-white mt-4 text-center">
-                <h2>Welcome to <span class="title-gano">GANO</span></h2>
-                <p>
-                    Ready to start the game? <strong>Click on the card </strong> to begin!
-                </p>
-                <p>
-                    <strong>Quezako?</strong><br>
-                    <em>GANO</em> is a mix of <strong>Ganesh</strong> and <strong>UNO</strong>, a parody of the classic Uno game. Enjoy the twist!
-                </p>
-            </div>
+        <div class="welcome-card-area">
+            <button class="card-launch" (click)="startGame()" [class.card-launch-starting]="starting" [attr.aria-label]="lang.t('play')">
+                <div class="card-glow"></div>
+                <uno-playcard [card]="card" class="uno-playcard" [showBackSide]="showBackSide" [autoAnimation]="false"></uno-playcard>
+                <span class="play-hint" *ngIf="!starting">
+                    <i class="fas fa-play"></i> {{ lang.t('click_to_play') }}
+                </span>
+                <span class="play-hint play-hint-starting" *ngIf="starting">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </span>
+            </button>
         </div>
     </div>
 </div>
-
 <uno-footer></uno-footer>
+

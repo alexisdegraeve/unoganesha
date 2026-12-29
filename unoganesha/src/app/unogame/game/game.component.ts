@@ -1,35 +1,35 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Subject } from 'rxjs';
+﻿import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subject, Subscription } from 'rxjs';
 import { ColorUno } from 'src/app/unocommon/Enum/color';
 import { FigureUno } from 'src/app/unocommon/Enum/figure';
 import { ICardUno } from 'src/app/unocommon/Model/carduno';
+import { LanguageService } from 'src/app/unocommon/language.service';
 
 @Component({
     selector: 'uno-game',
     templateUrl: './game.component.html',
     styleUrls: ['./game.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class GameComponent implements OnInit {
+export class GameComponent implements OnInit, OnDestroy {
   colorUno: typeof ColorUno = ColorUno;
   figureUno: typeof FigureUno = FigureUno;
 
-  gamecard: Array<ICardUno>=[];
+  gamecard: Array<ICardUno> = [];
+  player1: Array<ICardUno> = [];
+  player2: Array<ICardUno> = [];
+  cardTalon: Array<ICardUno> = [];
 
-  player1:  Array<ICardUno>=[];
-  player2:  Array<ICardUno>=[];
-
-  cardTalon:  Array<ICardUno>=[];
   realplayer = true;
-
   showback = false;
   changePlayer = new Subject<boolean>();
   changeTalon = new Subject<ICardUno>();
-  // selectColor?: ColorUno;
+  private sub?: Subscription;
 
   isSayuno = false;
   showPickColor = false;
+  pendingJoker = false;
+  private computerThinking = false;
 
   score_player1 = 0;
   score_player2 = 0;
@@ -37,399 +37,367 @@ export class GameComponent implements OnInit {
   cardSelect: ICardUno | undefined = undefined;
   cardSelectIndex = -1;
   wrongCard = false;
-
   isStartGame = false;
+  winner: 'human' | 'computer' | null = null;
 
-
-  constructor() { }
+  constructor(public lang: LanguageService) { }
 
   ngOnInit(): void {
-    this.changePlayer.subscribe((realplayer) => {
-        if(!realplayer) {
-          this.computerPlay();
-        }
+    this.sub = this.changePlayer.subscribe((realplayer) => {
+      if (!realplayer && this.isStartGame && !this.winner) {
+        this.computerPlay();
       }
-    );
+    });
+  }
 
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
   }
 
   startGame(): void {
-    this.initGame();
+    this.resetState();
+    this.initCards();
     this.shuffleCards();
     this.distributeCard();
     this.setTalonCard();
     this.firstTimeNoPlayer();
-    this.logCards();
     this.isStartGame = true;
   }
 
   stopGame() {
     this.isStartGame = false;
+    this.winner = null;
+    this.computerThinking = false;
   }
 
-  initGame() {
-    this.initCards();
+  private resetState() {
+    this.gamecard = [];
+    this.player1 = [];
+    this.player2 = [];
+    this.cardTalon = [];
+    this.realplayer = true;
+    this.showback = false;
+    this.isSayuno = false;
+    this.showPickColor = false;
+    this.pendingJoker = false;
+    this.computerThinking = false;
+    this.score_player1 = 0;
+    this.score_player2 = 0;
+    this.cardSelect = undefined;
+    this.cardSelectIndex = -1;
+    this.wrongCard = false;
+    this.winner = null;
   }
 
-  initCards(){
-    for(let i=0; i<4; i++) {
-      this.addCard(0,13,i);
-      this.addCard(1,13,i);
+  initCards() {
+    for (let i = 0; i < 4; i++) {
+      this.addCard(0, 13, i);
+      this.addCard(1, 13, i);
     }
     this.addExtraCard(4, this.figureUno.JOKER);
     this.addExtraCard(4, this.figureUno.PLUS4);
   }
 
   addCard(start: number, total: number, color: ColorUno) {
-    for(let j=start; j<total; j++)  {
-      let card: ICardUno  = {figure: j, color: color,  showBack: true};
-       this.gamecard.push( card);
+    for (let j = start; j < total; j++) {
+      const card: ICardUno = { figure: j, color: color, showBack: true };
+      this.gamecard.push(card);
     }
   }
 
-  addExtraCard(total:number, figure: FigureUno) {
-    for(let j=0; j<total; j++)  {
-      let card: ICardUno  = {figure: figure, color: ColorUno.Black,  showBack: true};
-      this.gamecard.push(card );
-   }
+  addExtraCard(total: number, figure: FigureUno) {
+    for (let j = 0; j < total; j++) {
+      const card: ICardUno = { figure: figure, color: ColorUno.Black, showBack: true };
+      this.gamecard.push(card);
+    }
   }
 
   shuffleCards() {
-    for (let index = 0; index < this.gamecard.length; index++) {
-      let j = Math.floor(Math.random() *  this.gamecard.length);
-      let swap = this.gamecard[j];
+    for (let index = this.gamecard.length - 1; index > 0; index--) {
+      const j = Math.floor(Math.random() * (index + 1));
+      const swap = this.gamecard[j];
       this.gamecard[j] = this.gamecard[index];
       this.gamecard[index] = swap;
     }
   }
 
   distributeCard() {
-    let newArrayPlayer1 = this.gamecard.splice(0, 7);
-    this.player1 = newArrayPlayer1;
-    let newArrayPlayer2 = this.gamecard.splice(0, 7);
-    this.player2 = newArrayPlayer2;
+    this.player1 = this.gamecard.splice(0, 7);
+    this.player2 = this.gamecard.splice(0, 7);
   }
 
   setTalonCard() {
-    let lastCard = this.gamecard.pop();
-    if(lastCard) {
+    const lastCard = this.gamecard.pop();
+    if (lastCard) {
       this.cardTalon.push(lastCard);
       this.changeTalon.next(lastCard);
     }
   }
 
-  pickCard() {
-    if(this.cardTalon) {
-      //this.player1.push(this.cardTalon);
-      //this.cardTalon = null;
-      //this.setTalonCard();
-      this.showback = false;
-      this.logCards();
-    }
+  private ensureDeck() {
+    if (this.gamecard.length > 0) return;
+    if (this.cardTalon.length <= 1) return;
+    const top = this.cardTalon.pop() as ICardUno;
+    const rest = this.cardTalon.splice(0, this.cardTalon.length);
+    this.gamecard = rest;
+    this.shuffleCards();
+    this.cardTalon = [top];
   }
+
+  pickCard() { /* talon click - no-op */ }
 
   passCardFromHuman() {
+    if (!this.realplayer || this.winner || this.showPickColor) return;
     this.takeCardNoChoice(this.player1);
+    this.wrongCard = false;
+    this.cardSelectIndex = -1;
     this.changeUser(false);
-    this.logCards();
   }
 
+  backSideTalonEvent(event: boolean) { this.showback = event; }
+  putCardPlayer1Event(_selectCard: ICardUno) { }
 
-  logCards() {
+  private finishIfWinner() {
+    if (this.player1.length === 0) { this.winner = 'human'; this.isStartGame = true; return true; }
+    if (this.player2.length === 0) { this.winner = 'computer'; this.isStartGame = true; return true; }
+    return false;
   }
 
-  backSideTalonEvent(event: boolean) {
-    this.showback = event;
-  }
+  cardRemoveEvent(index: number, playerCards: ICardUno[]) {
+    if (index < 0 || this.winner) return;
+    const cardRemove: ICardUno = { ...playerCards[index] };
+    this.cardTalon.push(cardRemove);
+    this.changeTalon.next(cardRemove);
+    playerCards.splice(index, 1);
 
-  putCardPlayer1Event(selectCard: ICardUno) {
-  }
+    if (this.finishIfWinner()) return;
 
-  cardRemoveEvent(index: number, playerCards: ICardUno[] ) {
+    if (this.realplayer) {
+      this.changeScore(cardRemove, true);
 
-    if(index >-1) {
-      let cardRemove: ICardUno = {... playerCards[index]};
-      this.cardTalon.push(cardRemove);
-      this.changeTalon.next(cardRemove);
+      if (playerCards.length === 1 && !this.isSayuno) {
+        this.takeCardNoChoice(this.player1);
+      }
+      if (this.player1.length > 2) this.isSayuno = false;
 
-      playerCards.splice(index, 1);
-
-      if(this.realplayer) {
-        this.changeScore(cardRemove);
-
-        if(playerCards.length==1 ) {
-          if(this.isSayuno){
-          } else {
-            this.takeCardNoChoice(this.player1);
-          }
-        }
-
-        if(cardRemove.figure == this.figureUno.PASSE) {
-          console.log('Computer can not play');
-        }
-
-        if(cardRemove.figure == this.figureUno.PLUS2) {
-          console.log('the computer take 2 cards');
-          this.takeCardNoChoice(this.player2);
-          this.takeCardNoChoice(this.player2);
-        }
-
-        if(cardRemove.figure == this.figureUno.JOKER) {
-          this.showPickColor = true;
-        }
-
-        if(cardRemove.figure == this.figureUno.PLUS4) {
-          console.log('the computer take 4 cards');
-          this.showPickColor = true;
-          this.takeCardNoChoice(this.player2);
-          this.takeCardNoChoice(this.player2);
-          this.takeCardNoChoice(this.player2);
-          this.takeCardNoChoice(this.player2);
-        }
-
-        if(cardRemove && !(cardRemove.figure == this.figureUno.PLUS2 || cardRemove.figure == this.figureUno.PLUS4 || cardRemove.figure == this.figureUno.PASSE ||  cardRemove.figure == this.figureUno.INV )) {
-          this.changeUser(false);
-        }
-
-
+      if (cardRemove.figure === this.figureUno.PLUS2) {
+        this.takeCardNoChoice(this.player2);
+        this.takeCardNoChoice(this.player2);
+      }
+      if (cardRemove.figure === this.figureUno.PLUS4) {
+        this.showPickColor = true;
+        this.pendingJoker = false;
+        this.takeCardNoChoice(this.player2);
+        this.takeCardNoChoice(this.player2);
+        this.takeCardNoChoice(this.player2);
+        this.takeCardNoChoice(this.player2);
+        return; // human keeps turn after +4 in 2 players
+      }
+      if (cardRemove.figure === this.figureUno.JOKER) {
+        this.showPickColor = true;
+        this.pendingJoker = true;
+        return; // wait for color choice, then pass turn
       }
 
-      if(!this.realplayer) {
-          console.log('computer play --')
-        this.changeScore(cardRemove, false);
-
-        if(cardRemove.figure == this.figureUno.PASSE) {
-          console.log('Player 1 can not play');
-          this.changePlayer.next(this.realplayer);
-        }
-
-        if(cardRemove.figure == this.figureUno.PLUS2) {
-          console.log('the player 1 can not play and take 2 cards');
-          this.takeCardNoChoice(this.player1);
-          this.takeCardNoChoice(this.player1);
-          this.changePlayer.next(this.realplayer);
-        }
-
-        if(cardRemove.figure == this.figureUno.PLUS4) {
-          console.log('computer play PLUS 4--')
-          console.log('the human take 4 cards');
-          this.randomColor();
-          this.takeCardNoChoice(this.player1);
-          this.takeCardNoChoice(this.player1);
-          this.takeCardNoChoice(this.player1);
-          this.takeCardNoChoice(this.player1);
-          this.changePlayer.next(this.realplayer);
-        }
-
-        if(cardRemove.figure == this.figureUno.JOKER) {
-          this.randomColor();
-        }
-
+      if (!(cardRemove.figure === this.figureUno.PLUS2 || cardRemove.figure === this.figureUno.PASSE || cardRemove.figure === this.figureUno.INV)) {
+        this.changeUser(false);
       }
-
+      // PASS / INV / PLUS2 in 2 players => human plays again
+      return;
     }
 
-    this.logCards();
+    // computer played
+    this.changeScore(cardRemove, false);
+    if (cardRemove.figure === this.figureUno.PLUS2) {
+      this.takeCardNoChoice(this.player1);
+      this.takeCardNoChoice(this.player1);
+      // computer plays again (2 players)
+      this.scheduleComputerReplay();
+      return;
+    }
+    if (cardRemove.figure === this.figureUno.PASSE || cardRemove.figure === this.figureUno.INV) {
+      this.scheduleComputerReplay();
+      return;
+    }
+    if (cardRemove.figure === this.figureUno.PLUS4) {
+      this.randomColor();
+      this.takeCardNoChoice(this.player1);
+      this.takeCardNoChoice(this.player1);
+      this.takeCardNoChoice(this.player1);
+      this.takeCardNoChoice(this.player1);
+      this.scheduleComputerReplay();
+      return;
+    }
+    if (cardRemove.figure === this.figureUno.JOKER) {
+      this.randomColor();
+    }
+    // normal card or joker => human turn
+    this.changeUser(true);
+  }
+
+  private scheduleComputerReplay() {
+    if (this.winner) return;
+    setTimeout(() => {
+      if (!this.realplayer && !this.winner && this.isStartGame) this.computerPlay();
+    }, 600);
   }
 
   changeScore(card: ICardUno, player1 = true) {
-    if(card.figure < 10) {
-      if(player1) this.score_player1 = this.score_player1  +(+card.figure);
-      if(!player1) this.score_player2 = this.score_player2  +(+card.figure);
-    }
-    if(card.figure == this.figureUno.PLUS2 ||card.figure == this.figureUno.INV || card.figure == this.figureUno.PASSE) {
-      if(player1) this.score_player1 = this.score_player1  + 20;
-      if(!player1) this.score_player2 = this.score_player2  +20;
-    }
-    if(card.figure == this.figureUno.JOKER ||card.figure == this.figureUno.PLUS4) {
-      if(player1) this.score_player1 = this.score_player1  +50;
-      if(!player1) this.score_player2 = this.score_player2  +50;
-    }
+    let points = 0;
+    if (card.figure < 10) points = +card.figure;
+    else if (card.figure === this.figureUno.PLUS2 || card.figure === this.figureUno.INV || card.figure === this.figureUno.PASSE) points = 20;
+    else if (card.figure === this.figureUno.JOKER || card.figure === this.figureUno.PLUS4) points = 50;
+    if (player1) this.score_player1 += points;
+    else this.score_player2 += points;
   }
 
-  takeCardNoChoice(player: ICardUno[] ) {
-    let removecard = this.gamecard.pop();
-    if(removecard != null) {
+  takeCardNoChoice(player: ICardUno[]) {
+    this.ensureDeck();
+    const removecard = this.gamecard.pop();
+    if (removecard != null) {
       player.push(removecard);
     }
-    this.logCards();
   }
 
   lastCardTalon() {
-    return this.cardTalon[this.cardTalon.length -1 ];
+    return this.cardTalon[this.cardTalon.length - 1];
   }
 
-  computerFlipCard() {
-
+  delay(n: number) {
+    return new Promise(function (resolve) { setTimeout(resolve, n * 1000); });
   }
 
-  delay(n:number){
-    return new Promise(function(resolve){
-        setTimeout(resolve,n*1000);
-    });
+  private canPlay(card: ICardUno, last: ICardUno): boolean {
+    if (!last) return true;
+    if (card.figure === this.figureUno.JOKER || card.figure === this.figureUno.PLUS4) return true;
+    if (card.color === last.color) return true;
+    if (card.figure === last.figure) return true;
+    return false;
   }
 
+  private chooseBestColor(hand: ICardUno[]): ColorUno {
+    const counts: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    for (const c of hand) {
+      if (c.color >= 0 && c.color <= 3) counts[c.color] = (counts[c.color] || 0) + 1;
+    }
+    let best: ColorUno = ColorUno.Blue;
+    let bestCount = -1;
+    for (const k of [ColorUno.Blue, ColorUno.Red, ColorUno.Green, ColorUno.Yellow]) {
+      if (counts[k] > bestCount) { bestCount = counts[k]; best = k; }
+    }
+    return best;
+  }
 
   async computerPlay() {
-    console.log('Computer is playing...');
+    if (this.computerThinking || this.realplayer || this.winner || !this.isStartGame) return;
+    this.computerThinking = true;
+    try {
+      await this.delay(1.2);
+      if (this.realplayer || this.winner) return;
+      const lastcard = this.lastCardTalon();
+      // pick best card: prefer non-wild, then action, then number; save wild/+4
+      const playable = this.player2
+        .map((card, index) => ({ card, index }))
+        .filter(x => this.canPlay(x.card, lastcard));
 
-    let lastcard = this.cardTalon[this.cardTalon.length - 1];
-    let selectedcard = null;
-    for (const [index, cardP2] of this.player2.entries()) {
-
-      if( (cardP2.color == lastcard.color) || (cardP2.figure == lastcard.figure) || (cardP2.figure == this.figureUno.JOKER) || (cardP2.figure == this.figureUno.PLUS4)
-          || ( (cardP2.color == this.selectColor) && (lastcard.figure == this.figureUno.JOKER))
-          || ( (cardP2.color == this.selectColor) && (lastcard.figure == this.figureUno.PLUS4))
-        ) {
-        selectedcard = cardP2;
-        selectedcard.showBack = false;
-        await this.delay(5);
-        console.log('continue');
-        this.cardRemoveEvent(index, this.player2);
-        this.changeScore(selectedcard, false);
-        break;
+      let selected: { card: ICardUno; index: number } | null = null;
+      if (playable.length > 0) {
+        const nonWild = playable.filter(x => x.card.figure !== this.figureUno.JOKER && x.card.figure !== this.figureUno.PLUS4);
+        const wilds = playable.filter(x => x.card.figure === this.figureUno.JOKER || x.card.figure === this.figureUno.PLUS4);
+        // prefer action cards that hurt/skip, then normal, keep wilds last
+        const actions = nonWild.filter(x => x.card.figure >= 10);
+        const numbers = nonWild.filter(x => x.card.figure < 10);
+        const pool = actions.length > 0 ? actions : (numbers.length > 0 ? numbers : wilds);
+        selected = pool[Math.floor(Math.random() * pool.length)];
       }
+
+      if (selected) {
+        selected.card.showBack = false;
+        this.cardRemoveEvent(selected.index, this.player2);
+      } else {
+        this.takeCardNoChoice(this.player2);
+        this.changeUser(true);
+      }
+    } finally {
+      this.computerThinking = false;
     }
-
-
-    if(selectedcard && !(selectedcard.figure == this.figureUno.PLUS2 || selectedcard.figure == this.figureUno.PLUS4 || selectedcard.figure == this.figureUno.PASSE)) {
-      this.changeUser(true);
-    }
-
-    /* else {
-      this.changeUser(false);
-    } */
-
-    if(!selectedcard) {
-      //Pick a card
-      console.log('no car selected and change user');
-      this.takeCardNoChoice(this.player2);
-      this.changeUser(true);
-    }
-    console.log('find a match with selectedcard ', selectedcard);
-
-
-/*    if(selectedcard && selectedcard.figure == this.figureUno.PLUS2) {
-      console.log('the player 1 take 2 cards');
-      this.takeCardNoChoice(this.player1);
-      this.takeCardNoChoice(this.player1);
-      this.changeUser();
-    }
-
-    if(selectedcard && selectedcard.figure == this.figureUno.PASSE) {
-      console.log('the player 1  can not play');
-      this.changeUser();
-    } */
   }
 
-  changeUser(next:boolean) {
+  changeUser(next: boolean) {
     this.realplayer = next;
     this.changePlayer.next(this.realplayer);
   }
 
   colorChoose(color: ColorUno) {
-    console.log(' choose color ', this.colorUno[color]);
-    // this.selectColor = color;
-    // Carte du talon prend la couleur
-    this.cardTalon[this.cardTalon.length -1].color = color;
+    if (this.cardTalon.length === 0) return;
+    this.cardTalon[this.cardTalon.length - 1].color = color;
     this.showPickColor = false;
+    if (this.pendingJoker) {
+      this.pendingJoker = false;
+      this.changeUser(false);
+    }
+    // PLUS4: human keeps turn in 2 players
   }
 
-  sayUno() {
-    this.isSayuno = true;
-  }
+  sayUno() { this.isSayuno = true; }
 
   randomColor() {
-    let nb =   Math.floor(Math.random() * 4);
-    // this.selectColor = nb;
-    //affecte au talon la couleur
-    this.cardTalon[this.cardTalon.length -1].color = nb;
+    const hand = this.player2;
+    const best = this.chooseBestColor(hand);
+    this.cardTalon[this.cardTalon.length - 1].color = best;
   }
 
   firstTimeNoPlayer() {
-    let lastCard = this.lastCardTalon();
-    if(lastCard) {
-      if(lastCard.figure === FigureUno.PLUS4 || lastCard.figure === FigureUno.JOKER) {
-        this.randomColor();
-        console.log('change color auto');
-        console.log(this.selectColor);
-        console.log('select color random ', this.selectColor);
-      } else {
-        // this.selectColor = lastCard.color;
-        console.log('select color ', this.selectColor);
+    const lastCard = this.lastCardTalon();
+    if (lastCard) {
+      if (lastCard.figure === FigureUno.PLUS4 || lastCard.figure === FigureUno.JOKER) {
+        const colors = [ColorUno.Blue, ColorUno.Red, ColorUno.Green, ColorUno.Yellow];
+        this.cardTalon[this.cardTalon.length - 1].color = colors[Math.floor(Math.random() * 4)];
       }
     }
   }
 
-  selectPickCard() {
-    this.player1CheckCard();
-  }
-
-
-  unSelectCard() {
-
-  }
+  selectPickCard() { this.player1CheckCard(); }
+  unSelectCard() { }
 
   checkSelectCard(indexCardPlayer: number) {
-    return  (indexCardPlayer === this.cardSelectIndex);
+    return (indexCardPlayer === this.cardSelectIndex);
   }
 
-  get isSelectedCard() {
-    return this.cardSelectIndex > -1;
-  }
+  get isSelectedCard() { return this.cardSelectIndex > -1; }
 
   selectCardPlayer1Index(indexCardPlayer: number) {
-    console.log('cardSelectIndex ', this.cardSelectIndex);
-    console.log('indexCardPlayer ', indexCardPlayer);
-    if(this.cardSelectIndex === indexCardPlayer) {
+    if (!this.realplayer || this.winner || this.showPickColor) return;
+    this.wrongCard = false;
+    if (this.cardSelectIndex === indexCardPlayer) {
       this.cardSelectIndex = -1;
-    } else{
+    } else {
       this.cardSelectIndex = indexCardPlayer;
     }
-
   }
-
-
 
   player1CheckCard() {
-    let data: ICardUno  ={... this.player1[this.cardSelectIndex]};
-    let lastCard: ICardUno = {... this.lastCardTalon()};
-    let playable = false;
+    if (this.cardSelectIndex < 0 || this.winner || !this.realplayer) return;
+    const data: ICardUno = { ...this.player1[this.cardSelectIndex] };
+    const lastCard: ICardUno = { ...this.lastCardTalon() };
     this.wrongCard = false;
 
-    if(this.player1.length > 2) {
-      this.isSayuno = false;
-    }
+    if (this.player1.length > 2) this.isSayuno = false;
 
-    if ((data.color == lastCard.color) || (data.figure == lastCard.figure) || (data.figure == this.figureUno.JOKER) || (data.figure == this.figureUno.PLUS4)) {
-      //console.log('CARD OK');
-      playable = true;
+    if (this.canPlay(data, lastCard)) {
       this.cardRemoveEvent(this.cardSelectIndex, this.player1);
-    } else {
-      //console.log('CHECK JOKER ');
-
-      if (lastCard.figure == this.figureUno.JOKER &&  lastCard.color == data.color) {
-        //console.log('OK JOKER');
-        playable = true;
-        this.cardRemoveEvent(this.cardSelectIndex, this.player1);
-      }
-      if (lastCard.figure == this.figureUno.PLUS4 &&  lastCard.color == data.color) {
-        //console.log('OK PLUS4');
-        playable = true;
-        this.cardRemoveEvent(this.cardSelectIndex, this.player1);
-      }
-    }
-
-    if( !playable) {
-      this.wrongCard = true;
-    }else {
       this.cardSelectIndex = -1;
+    } else {
+      this.wrongCard = true;
     }
-
-    /* ev.target.appendChild(document.getElementById(data)); */
   }
 
-  get selectColor():ColorUno {
-    return this.cardTalon[this.cardTalon.length -1].color;
+  get selectColor(): ColorUno {
+    const last = this.cardTalon[this.cardTalon.length - 1];
+    return last ? last.color : ColorUno.Black;
+  }
+
+  get isComputerThinking(): boolean {
+    return this.computerThinking;
   }
 }

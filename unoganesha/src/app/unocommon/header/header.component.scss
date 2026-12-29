@@ -1,51 +1,65 @@
-@use '.././.././../styles' as *;
-.navbar-brand {
-    font-size: 2rem;
-    text-transform: uppercase;
+﻿@use '.././.././../styles' as *;
+
+.gano-header {
+    background: rgba(20, 12, 10, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(255, 235, 59, 0.18);
+    padding: 0.6rem 0;
+}
+
+.gano-brand {
     display: flex;
     flex-direction: column;
+    line-height: 1;
+    text-decoration: none;
 }
 
-.navbar-nav {
-    font-size: 1.25rem;
-}
-
-.uno-ganesha-logo {
-    font-family: "Lucida Handwriting";
-    font-size: 10px;
-    color: antiquewhite;
-    position: absolute;
-    bottom: 5px;
-    margin-left: 5px;
-    transform: rotateZ(-5deg);
-}
-
-.uno-ganesha-logo-right {
+.gano-wordmark {
+    font-weight: 800;
+    font-size: 2rem;
+    letter-spacing: 0.08em;
     -webkit-text-stroke-width: 0.01em;
     -webkit-text-stroke-color: #fff;
-    font-weight: bold;
-    font-size: 2.5rem;
-    outline-width: thick;
-    background: linear-gradient(to bottom, white, $color-yellow);
+    background: linear-gradient(to bottom, #fff 20%, $color-yellow 100%);
     -webkit-background-clip: text;
-    /* Nécessaire pour les navigateurs Webkit (Chrome, Safari) */
     color: transparent;
-    /* Le texte devient transparent, mais le dégradé est visible */
 }
 
-.uno-red-circle {
-    width: 160px;
-    height: 100%;
-    position: absolute;
-    background: red;
-    z-index: 30;
-    left: 0;
+.gano-tagline {
+    font-size: 0.62rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(255, 235, 220, 0.7);
+    margin-top: 0.25rem;
 }
+
+.gano-nav .nav-link {
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.78) !important;
+    padding: 0.5rem 0.85rem;
+    transition: color 0.2s ease;
+}
+
+.gano-nav .nav-link:hover,
+.gano-nav .nav-link.active {
+    color: $color-yellow !important;
+}
+
+.lang-toggle {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.65);
+    background: transparent;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+}
+.lang-toggle:hover { border-color: $color-yellow; color: #fff; }
+.lang-toggle .active-lang { color: $color-yellow; font-weight: 700; }
+.lang-sep { margin: 0 0.25rem; opacity: 0.5; }
 
 .icon-size {
-    font-size: 1.5rem;
-    width: 1.5rem;
-    height: 1.5rem;
-    line-height: 1.5rem;
-    text-align: center;
+    font-size: 1.1rem;
+    width: 1.1rem;
 }

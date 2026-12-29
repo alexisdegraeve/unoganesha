@@ -1,127 +1,186 @@
-$card-yellow: #f2dc33;
+﻿$card-yellow: #f2dc33;
 $card-green: #71b048;
 $card-blue: #029ad9;
 $card-red: #ed1f21;
 $card-black: #1e1916;
-.uno-grid {
+
+.game-page { padding-top: 1.25rem; }
+
+.game-toolbar {
     display: flex;
+    align-items: center;
+    gap: 1rem;
     flex-wrap: wrap;
-    justify-content: center;
-    width: 100%;
-    gap: 30px;
-    overflow-x: auto;
-    padding: 24px;
+    margin-bottom: 1.25rem;
 }
+.game-toolbar-left { display: flex; gap: 0.75rem; align-items: center; }
 
-@mixin uno-color($color) {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    background-color: $color;
+.gano-btn-primary {
+    background: #ffeb3b;
+    color: #4a1a12;
+    border: none;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.7rem 1.25rem;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.18);
 }
+.gano-btn-primary:hover:not(:disabled) { background: #fff176; color: #4a1a12; transform: translateY(-1px); }
+.gano-btn-primary:disabled { opacity: 0.45; box-shadow: none; }
 
-.uno-color-black {
-    @include uno-color($card-black);
+.gano-btn-ghost {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 0.7rem 1.1rem;
+    border-radius: 12px;
 }
+.gano-btn-ghost:hover { background: rgba(255,255,255,0.16); color: #fff; }
 
-.uno-color-yellow {
-    @include uno-color($card-yellow);
+.gano-btn-uno {
+    background: transparent;
+    color: #ffeb3b;
+    border: 1px solid #ffeb3b;
+    font-weight: 700;
+    padding: 0.7rem 1.1rem;
+    border-radius: 12px;
 }
+.gano-btn-uno:hover { background: rgba(255,235,59,0.12); color: #fff176; }
 
-.uno-color-blue {
-    @include uno-color($card-blue);
+.result-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.25rem;
+    border-radius: 16px;
+    backdrop-filter: blur(4px);
 }
-
-.uno-color-green {
-    @include uno-color($card-green);
+.result-card-win {
+    background: rgba(46, 125, 50, 0.22);
+    border: 1px solid rgba(165, 214, 167, 0.5);
 }
-
-.uno-color-red {
-    @include uno-color($card-red);
+.result-card-lose {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 235, 59, 0.25);
 }
+.result-icon { font-size: 1.8rem; line-height: 1; }
+.result-icon-win { color: #ffeb3b; }
+.result-icon-lose { color: #ffeb3b; flex-shrink: 0; }
+.result-title { font-weight: 700; font-size: 1.05rem; color: #fff; }
+.result-sub { font-size: 0.85rem; color: rgba(255,255,255,0.78); }
 
-.uno-shadow-select {
-    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+.game-board { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.opponent-area, .player-area {
+    border-radius: 20px;
+    padding: 1.25rem;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.10);
+    transition: border-color 0.25s ease, background 0.25s ease;
 }
+.area-active {
+    border-color: rgba(255, 235, 59, 0.65);
+    background: rgba(0,0,0,0.16);
+    box-shadow: 0 0 0 1px rgba(255,235,59,0.15);
+}
+.area-disabled { opacity: 0.88; }
 
+.player-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+}
 .uno-avatar {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #fff;
-    font-size: 2rem;
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.1);
+    color: #fff; font-size: 1.2rem;
+}
+.uno-avatar-human { background: rgba(255,235,59,0.14); color: #ffeb3b; }
+.player-meta { display: flex; flex-direction: column; }
+.uno-name { font-weight: 700; color: #fff; letter-spacing: 0.02em; }
+.uno-score { font-size: 0.85rem; color: rgba(255,255,255,0.72); }
+.player-status { margin-left: auto; font-size: 0.85rem; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 0.5rem; }
+.player-status-human { color: rgba(255,235,59,0.9); }
+.uno-pill {
+    margin-left: auto;
+    background: #ffeb3b; color: #7a1a10;
+    font-weight: 800; font-size: 0.75rem;
+    padding: 0.3rem 0.7rem; border-radius: 999px;
+}
+.thinking-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #ffeb3b;
+    display: inline-block; animation: pulse 1s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:.2; transform:scale(.8)} 50%{opacity:1; transform:scale(1)} }
+
+.opponent-hand { display: flex; gap: 0.5rem; flex-wrap: wrap; min-height: 2.5rem; }
+.opponent-card-back {
+    width: 34px; height: 48px; border-radius: 6px;
+    background: linear-gradient(160deg, #2a2320, #1e1916);
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.mini-logo { color: #ed1f21; font-weight: 900; font-size: 0.8rem; }
+
+.table-area { display: flex; justify-content: center; }
+.talon-panel {
+    display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.10);
+    border: 1px solid rgba(255,255,255,0.08);
+    min-width: min(280px, 100%);
+}
+.talon-label {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.6);
+}
+.color-indicator {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    background: rgba(0,0,0,0.25); padding: 0.45rem 0.9rem; border-radius: 999px;
+    font-size: 0.85rem; color: rgba(255,255,255,0.85);
+}
+.color-dot { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.25); background: #444; }
+.dot-yellow { background: $card-yellow; }
+.dot-red { background: $card-red; }
+.dot-blue { background: $card-blue; }
+.dot-green { background: $card-green; }
+.talon-card-wrap { min-height: 12.5rem; display: flex; align-items: center; justify-content: center; }
+.pickcolor-wrap { margin-top: 0.25rem; }
+
+.hand-grid {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 1rem; padding: 1rem 0.25rem;
+}
+.hand-card {
+    border-radius: 12px; padding: 4px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+}
+.hand-card:hover { transform: translateY(-6px); }
+.hand-card-selected {
+    background: rgba(255, 235, 59, 0.95);
+    box-shadow: 0 0 0 2px #ffeb3b, 0 10px 24px rgba(0,0,0,0.25);
+    transform: translateY(-8px);
 }
 
-.uno-score {
-    font-size: 20px;
-    font-weight: bold;
-    -webkit-text-stroke-width: 0.05rem;
-    -webkit-text-stroke-color: rgba(0, 0, 0, 0.54);
-    color: #fff;
-    letter-spacing: 2px;
-    text-shadow: 2px 2px 2px rgb(0 0 0 / 80%);
+.action-bar {
+    display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.1);
 }
+.wrong-card-msg { color: #ffd7d7; font-size: 0.9rem; }
+.uno-said { color: #ffeb3b; font-weight: 700; font-size: 0.9rem; }
 
-.neon-border {
-    /* Bordure jaune */
-    background-color: #FFFF00;
-    /* Fond sombre pour mettre en valeur la bordure néon */
-    color: white;
-    /* Texte en blanc */
-    box-shadow: 0 0 10px #FFFF00, 0 0 20px #FFFF00, 0 0 30px #FFFF00;
-    /* Effet de néon */
-    /* Bordure arrondie optionnelle */
-}
-
-.computer {
-    border: 2px solid transparent;
-    padding: 1rem;
-    border-radius: 1rem;
-    max-width: 20rem;
-}
-
-.computer-selected {
-    border: 2px solid rgb(255, 255, 153);
-}
-
-.human-selected {
-    border: 2px solid rgb(255, 255, 153);
-}
-
-.human-disabled {
-    background-color: rgba(255, 255, 255, 0.2);
-    pointer-events: none;
-}
-
-.top-bar {
-    display: flex;
-    margin-top: 1rem;
-}
-
-.human {
-    padding: 1rem;
-    border-radius: 1rem;
-    margin-top: 2rem;
-}
-
-.color-select {
-    background: #222;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 0.5rem;
-    border-radius: 0.5rem;
-}
-
-.talon {
-    justify-content: center;
-    /* align-items: center; */
-    display: flex;
-    flex-direction: column;
-}
-
-.talon-card {
-    justify-content: center;
-    /* align-items: center; */
-    display: flex;
+@media (max-width: 768px) {
+    .game-toolbar { flex-direction: column; align-items: flex-start; }
+    .player-status { margin-left: 0; width: 100%; }
+    .action-bar { flex-direction: column; align-items: stretch; }
+    .action-bar .btn { width: 100%; }
+    .hand-grid { gap: 0.6rem; }
+    .hand-card { padding: 2px; }
 }

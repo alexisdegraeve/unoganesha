@@ -1,133 +1,127 @@
-<uno-header></uno-header>
-<div class="container-fluid pb-5">
-  <div class="top-bar">
-    @if (!this.isStartGame) {
-      <a type="button " class="btn btn-lg btn-dark " (click)="startGame()"> <i class="fas fa-play me-2 icon-size"></i> PLAY</a>
-    }
-    @if (this.isStartGame) {
-      <a type="button " class="btn btn-lg btn-dark " (click)="stopGame()"> <i class="fas fa-stop me-2 icon-size"></i> STOP</a>
-    }
-
-    @if (this.isStartGame) {
-      <div class="ms-4 notification">
-        <!-- Message de victoire -->
-        @if (player1.length === 0) {
-          <div class="alert alert-success d-flex align-items-center" role="alert">
-            <i class="fas fa-trophy me-2 fa-lg text-warning"></i>
-            <strong>Well done! You win !</strong>
-          </div>
-        }
-        <!-- Message de défaite -->
-        @if (player2.length === 0) {
-          <div class="alert alert-danger d-flex align-items-center" role="alert">
-            <i class="fas fa-sad-tear me-2 fa-lg"></i>
-            <strong>Sorry, you lose !</strong>
-          </div>
-        }
-      </div>
-    }
-
-  </div>
-
-  @if (this.isStartGame) {
-    <div>
-      <div class="d-flex flex-column mt-4 computer" [class.computer-selected]="!realplayer">
-        <div class="row align-items-center">
-          <!-- Avatar (Colonne de gauche) -->
-          <div class="col-auto">
-            <div class="uno-avatar">
-              <i class="fa fa-user-astronaut fa-2x"></i>
-            </div>
-          </div>
-          <!-- Texte et informations (Colonne de droite) -->
-          <div class="col-auto d-flex flex-column">
-            <span class="uno-score">Computer</span>
-            @if (!realplayer) {
-              <div class="text-white">I'm playing...</div>
-            }
-            @if (player2.length == 2) {
-              <div class="text-warning fw-bold">UNO !</div>
-            }
-            <span class="uno-score">Score: {{score_player2}}</span>
-          </div>
+﻿<uno-header></uno-header>
+<div class="container-fluid page-shell game-page">
+    <div class="game-toolbar">
+        <div class="game-toolbar-left">
+            <button type="button" class="btn gano-btn-primary" (click)="startGame()" *ngIf="!this.isStartGame || winner">
+                <i class="fas fa-play me-2"></i>{{ lang.t('play') }}
+            </button>
+            <button type="button" class="btn gano-btn-ghost" (click)="stopGame()" *ngIf="this.isStartGame && !winner">
+                <i class="fas fa-stop me-2"></i>{{ lang.t('stop') }}
+            </button>
         </div>
-      </div>
-    </div>
-  }
 
-  @if (this.isStartGame) {
-    <div class="row mt-4">
-      <div class="col-12 col-lg-auto">
-        <div class="talon">
-          <div>
-            <h5 class="card-title text-white text-center">Talon</h5>
-            <div class="color-select">
-              <span class="text-white">Color Selected</span>
-              <div class="ms-auto " [class.uno-color-yellow]="selectColor==colorUno.Yellow " [class.uno-color-red]="selectColor==colorUno.Red " [class.uno-color-blue]="selectColor==colorUno.Blue " [class.uno-color-green]="selectColor==colorUno.Green ">
-              </div>
-            </div>
-          </div>
-          <div class="mt-2 talon-card">
-            @if (lastCardTalon() ) {
-              <uno-playcard [colorUnoSelect]="selectColor " [card]="lastCardTalon() " (backSideEvent)="backSideTalonEvent($event) " [showBackSide]="showback " (click)="pickCard() "></uno-playcard>
-            }
-            @if (showPickColor ) {
-              <div class="mx-4 ">
-                <uno-pickcolor (colorChoose)="colorChoose($event) " [showPicker]="showPickColor "></uno-pickcolor>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-      <div class="col-12 col-lg-auto">
-        <div class="human" [class.human-selected]="realplayer" [class.human-disabled]="!realplayer">
-          <div>
-            <div class="row align-items-center">
-              <!-- Avatar (Colonne de gauche) -->
-              <div class="col-auto">
-                <div class="uno-avatar"><i class="fa fa-user-secret fa-2x"></i></div>
-              </div>
-              <!-- Texte et informations (Colonne de droite) -->
-              <div class="col-auto d-flex flex-column">
-                <span class="uno-score">Human</span>
-                <span class="uno-score">Score: {{score_player1}}</span>
-              </div>
-            </div>
-          </div>
-          @if (player1.length > 0 && player2.length > 0) {
-            <div class="card-body">
-              <p class="text-white">Ready Player One ?</p>
-              <div class="uno-grid">
-                @for (card of player1; track card; let i = $index) {
-                  <div [class.neon-border]="checkSelectCard(i)" (click)="selectCardPlayer1Index(i)">
-                    <uno-playcard [showBackSide]="false" [colorUnoSelect]="selectColor" [card]="card" (putCardEvent)="putCardPlayer1Event($event)">
-                    </uno-playcard>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-          @if (player1.length > 0 && player2.length > 0) {
-            <div class="card-footer border-0 bg-transparent d-flex align-items-center">
-              @if (player1.length==2 ) {
-                <a type="button " class="ms-4 btn btn-lg btn-outline-warning " (click)="sayUno() "> UNO</a>
-              }
-              <a type="button " class="ms-4 btn  btn-lg btn-outline-light " (click)="passCardFromHuman() "> SKIP</a>
-              <button class="ms-4 btn  btn-lg btn-warning pick-btn text-white" (click)="selectPickCard()" [disabled]="!isSelectedCard">
-                <i class="fas fa-hand-pointer "></i> Play this card
-              </button>
-              @if (wrongCard) {
+        <div class="game-status" *ngIf="winner === 'human'" aria-live="polite">
+            <div class="result-card result-card-win">
+                <div class="result-icon result-icon-win"><i class="fas fa-trophy"></i></div>
                 <div>
-                  Can not be playable !
+                    <div class="result-title">{{ lang.t('you_win') }}</div>
+                    <div class="result-sub">{{ lang.t('you_win_sub') }}</div>
                 </div>
-              }
             </div>
-          }
         </div>
-      </div>
+
+        <div class="game-status" *ngIf="winner === 'computer'" aria-live="polite">
+            <div class="result-card result-card-lose">
+                <div class="result-icon result-icon-lose">
+                    <svg viewBox="0 0 120 120" width="64" height="64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ganesha">
+                        <defs>
+                            <linearGradient id="gFace" x1="0" x2="0" y1="0" y2="1">
+                                <stop offset="0%" stop-color="#FFD7A8"/>
+                                <stop offset="100%" stop-color="#F2B36D"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="60" cy="60" r="54" fill="rgba(255,255,255,0.08)" stroke="#FFEB3B" stroke-width="2"/>
+                        <ellipse cx="60" cy="54" rx="28" ry="24" fill="url(#gFace)"/>
+                        <path d="M42 52 C38 62, 40 80, 52 90 C58 95, 66 95, 70 90" fill="none" stroke="#D98A4A" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M60 74 C55 80, 54 88, 60 94 C66 88, 65 80, 60 74Z" fill="#E7A15A"/>
+                        <circle cx="50" cy="48" r="3" fill="#4A2E1A"/>
+                        <circle cx="70" cy="48" r="3" fill="#4A2E1A"/>
+                        <path d="M52 62 Q60 68 68 62" fill="none" stroke="#4A2E1A" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M60 28 L64 38 L75 38 L66 45 L69 56 L60 49 L51 56 L54 45 L45 38 L56 38 Z" fill="#FFEB3B"/>
+                        <ellipse cx="34" cy="52" rx="8" ry="12" fill="#F2B36D"/>
+                        <ellipse cx="86" cy="52" rx="8" ry="12" fill="#F2B36D"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="result-title">{{ lang.t('you_lose') }}</div>
+                    <div class="result-sub">{{ lang.t('you_lose_sub') }}</div>
+                </div>
+            </div>
+        </div>
     </div>
-  }
 
+    <div *ngIf="this.isStartGame" class="game-board">
+        <div class="opponent-area" [class.area-active]="!realplayer && !winner">
+            <div class="player-badge">
+                <div class="uno-avatar"><i class="fa fa-robot"></i></div>
+                <div class="player-meta">
+                    <span class="uno-name">{{ lang.t('computer') }}</span>
+                    <span class="uno-score">{{ lang.t('score') }}: {{ score_player2 }}</span>
+                </div>
+                <div class="player-status" *ngIf="!realplayer && !winner">
+                    <span class="thinking-dot"></span>{{ lang.t('im_playing') }}
+                </div>
+                <div class="uno-pill" *ngIf="player2.length === 1 && !winner">UNO!</div>
+            </div>
+            <div class="opponent-hand" aria-label="Computer hand">
+                <div class="opponent-card-back" *ngFor="let c of player2; let i = index" [style.--i]="i">
+                    <span class="mini-logo">G</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-area">
+            <div class="talon-panel">
+                <div class="talon-label">{{ lang.t('talon') }}</div>
+                <div class="color-indicator">
+                    <span>{{ lang.t('color_selected') }}</span>
+                    <span class="color-dot"
+                        [class.dot-yellow]="selectColor==colorUno.Yellow"
+                        [class.dot-red]="selectColor==colorUno.Red"
+                        [class.dot-blue]="selectColor==colorUno.Blue"
+                        [class.dot-green]="selectColor==colorUno.Green"></span>
+                </div>
+                <div class="talon-card-wrap">
+                    <ng-container *ngIf="lastCardTalon()">
+                        <uno-playcard [colorUnoSelect]="selectColor" [card]="lastCardTalon()" (backSideEvent)="backSideTalonEvent($event)" [showBackSide]="showback" (click)="pickCard()"></uno-playcard>
+                    </ng-container>
+                </div>
+                <div class="pickcolor-wrap" *ngIf="showPickColor">
+                    <uno-pickcolor (colorChoose)="colorChoose($event)" [showPicker]="showPickColor"></uno-pickcolor>
+                </div>
+            </div>
+        </div>
+
+        <div class="player-area" [class.area-active]="realplayer && !winner" [class.area-disabled]="!realplayer || !!winner">
+            <div class="player-badge">
+                <div class="uno-avatar uno-avatar-human"><i class="fa fa-user"></i></div>
+                <div class="player-meta">
+                    <span class="uno-name">{{ lang.t('human') }}</span>
+                    <span class="uno-score">{{ lang.t('score') }}: {{ score_player1 }}</span>
+                </div>
+                <div class="player-status player-status-human" *ngIf="realplayer && !winner">{{ lang.t('ready_player') }}</div>
+            </div>
+
+            <div class="hand-grid" *ngIf="!winner">
+                <ng-container *ngFor="let card of player1; let i = index">
+                    <div class="hand-card" [class.hand-card-selected]="checkSelectCard(i)" (click)="selectCardPlayer1Index(i)">
+                        <uno-playcard [showBackSide]="false" [colorUnoSelect]="selectColor" [card]="card" (putCardEvent)="putCardPlayer1Event($event)"></uno-playcard>
+                    </div>
+                </ng-container>
+            </div>
+
+            <div class="action-bar" *ngIf="!winner">
+                <button type="button" class="btn gano-btn-uno" (click)="sayUno()" *ngIf="player1.length==2 && !isSayuno">
+                    <i class="fas fa-bullhorn me-2"></i>{{ lang.t('uno_btn') }}
+                </button>
+                <span class="uno-said" *ngIf="player1.length==2 && isSayuno"><i class="fas fa-check-circle me-1"></i>UNO!</span>
+                <button type="button" class="btn gano-btn-ghost" (click)="passCardFromHuman()">{{ lang.t('skip_btn') }}</button>
+                <button type="button" class="btn gano-btn-primary" (click)="selectPickCard()" [disabled]="!isSelectedCard">
+                    <i class="fas fa-hand-pointer me-2"></i>{{ lang.t('play_card_btn') }}
+                </button>
+                <span class="wrong-card-msg" *ngIf="wrongCard"><i class="fas fa-exclamation-circle me-1"></i>{{ lang.t('wrong_card') }}</span>
+            </div>
+        </div>
+    </div>
 </div>
-
 <uno-footer></uno-footer>

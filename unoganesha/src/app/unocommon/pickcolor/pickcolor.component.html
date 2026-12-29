@@ -1,24 +1,19 @@
-<!-- The Modal -->
-<div id="myModal" class="modal" [class.d-block]="showPicker">
-
-    <!-- Modal content -->
-    <div class="modal-content">
-
-        Choose your color:
+﻿<div id="myModal" class="gano-modal" [class.d-block]="showPicker">
+    <div class="gano-modal-content">
+        <p class="gano-modal-title">{{ lang.t('choose_color') }}</p>
         <div class="color-picker-container">
             <div class="color-picker">
                 <div class="carduno-four">
                     <div class="carduno-row">
-                        <a type="button" (click)="setColor(colorUno.Green)"></a>
-                        <a type="button" (click)="setColor(colorUno.Yellow)"></a>
+                        <button type="button" class="color-btn" (click)="setColor(colorUno.Green)" aria-label="Green"></button>
+                        <button type="button" class="color-btn" (click)="setColor(colorUno.Yellow)" aria-label="Yellow"></button>
                     </div>
                     <div class="carduno-row">
-                        <a type="button" (click)="setColor(colorUno.Blue)"></a>
-                        <a type="button" (click)="setColor(colorUno.Red)"></a>
+                        <button type="button" class="color-btn" (click)="setColor(colorUno.Blue)" aria-label="Blue"></button>
+                        <button type="button" class="color-btn" (click)="setColor(colorUno.Red)" aria-label="Red"></button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
 </div>

@@ -1,32 +1,37 @@
-<nav class="navbar  navbar-expand-lg navbar-dark bg-dark">
+﻿<nav class="navbar navbar-expand-lg navbar-dark gano-header">
     <div class="container-fluid">
-        <a class="navbar-brand" href="#">
-            <span class="uno-ganesha-logo-right">GANO </span></a>
+        <a class="navbar-brand gano-brand" [routerLink]="'/'">
+            <span class="gano-wordmark">GANO</span>
+            <span class="gano-tagline">Ganesh &bull; Uno</span>
+        </a>
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-          <i class="fas fa-ellipsis-v"></i>
+          <i class="fas fa-bars"></i>
         </button>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <!-- Home -->
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gano-nav">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" [routerLink]="'/'">
-                        <i class="fas fa-home me-2 icon-size"></i> HOME
+                    <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+                        <i class="fas fa-home me-2"></i>{{ lang.t('home') }}
                     </a>
                 </li>
-                <!-- Rules -->
                 <li class="nav-item">
-                    <a class="nav-link" aria-current="page" [routerLink]="'/rules'">
-                        <i class="fas fa-file-alt me-2 icon-size"></i> RULES
+                    <a class="nav-link" routerLink="/rules" routerLinkActive="active">
+                        <i class="fas fa-scroll me-2"></i>{{ lang.t('rules') }}
                     </a>
                 </li>
-                <!-- Play -->
                 <li class="nav-item">
-                    <a class="nav-link" [routerLink]="'/game'">
-                        <i class="fas fa-diamond me-2 icon-size"></i> GAME
+                    <a class="nav-link" routerLink="/game" routerLinkActive="active">
+                        <i class="fas fa-play-circle me-2"></i>{{ lang.t('game') }}
                     </a>
+                </li>
+                <li class="nav-item ms-lg-3">
+                    <button class="btn btn-sm lang-toggle" (click)="lang.toggle()" [attr.aria-label]="lang.lang === 'en' ? 'Switch to French' : 'Passer en anglais'">
+                        <span [class.active-lang]="lang.lang === 'en'">EN</span>
+                        <span class="lang-sep">/</span>
+                        <span [class.active-lang]="lang.lang === 'fr'">FR</span>
+                    </button>
                 </li>
             </ul>
         </div>
-
     </div>
 </nav>

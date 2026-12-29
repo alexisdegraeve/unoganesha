@@ -1,5 +1,22 @@
-footer {
+﻿.gano-footer {
     position: fixed;
-    bottom: 0px;
+    bottom: 0;
     width: 100%;
+    z-index: 10;
+    background: rgba(20, 12, 10, 0.88);
+    border-top: 1px solid rgba(255, 235, 59, 0.12);
+    backdrop-filter: blur(6px);
 }
+.gano-footer-inner {
+    padding: 0.75rem 1rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.62);
+    letter-spacing: 0.03em;
+}
+.gano-footer-brand {
+    color: #ffeb3b;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+.gano-footer-sep { margin: 0 0.5rem; opacity: 0.5; }

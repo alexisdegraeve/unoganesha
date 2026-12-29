@@ -1,20 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+﻿import { Component } from '@angular/core';
+import { LanguageService } from '../language.service';
 
 @Component({
     selector: 'uno-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class HeaderComponent implements OnInit {
-
-
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
-
-
+export class HeaderComponent {
+  constructor(public lang: LanguageService) { }
 }

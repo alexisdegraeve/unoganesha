@@ -1,24 +1,25 @@
-$card-yellow: #f2dc33;
+﻿$card-yellow: #f2dc33;
 $card-green: #71b048;
 $card-blue: #029ad9;
 $card-red: #ed1f21;
-$card-black: #1e1916;
+
 .color-picker-container {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 16px;
+    margin: 0.5rem 0 0;
 }
 
 .color-picker {
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
-    box-shadow: 2px 2px 2px 1px rgba(0, 0, 0, 0.2);
+    width: 120px;
+    height: 120px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    border: 3px solid rgba(255,255,255,0.9);
 }
 
 .carduno-four {
-    background-color: red;
     width: 100%;
     height: 100%;
     display: flex;
@@ -27,78 +28,47 @@ $card-black: #1e1916;
         display: flex;
         flex-direction: row;
         height: 50%;
-        a {
+        .color-btn {
             flex-basis: 50%;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.1s ease;
         }
-        &:nth-child(1n) {
-            a:nth-child(1n) {
-                background-color: $card-green;
-            }
-            a:nth-child(2n) {
-                background-color: $card-yellow;
-            }
+        .color-btn:hover { filter: brightness(1.08); transform: scale(0.98); }
+        &:nth-child(1) {
+            .color-btn:nth-child(1) { background-color: $card-green; }
+            .color-btn:nth-child(2) { background-color: $card-yellow; }
         }
-        &:nth-child(2n) {
-            a:nth-child(1n) {
-                background-color: $card-blue;
-            }
-            a:nth-child(2n) {
-                background-color: $card-red;
-            }
+        &:nth-child(2) {
+            .color-btn:nth-child(1) { background-color: $card-blue; }
+            .color-btn:nth-child(2) { background-color: $card-red; }
         }
     }
 }
 
-
-/* The Modal (background) */
-
-.modal {
+.gano-modal {
     display: none;
-    /* Hidden by default */
     position: fixed;
-    /* Stay in place */
-    z-index: 1;
-    /* Sit on top */
-    left: 0;
-    top: 0;
-    width: 100%;
-    /* Full width */
-    height: 100%;
-    /* Full height */
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
     overflow: auto;
-    /* Enable scroll if needed */
-    background-color: rgb(0, 0, 0);
-    /* Fallback color */
-    background-color: rgba(0, 0, 0, 0.4);
-    /* Black w/ opacity */
+    background-color: rgba(0, 0, 0, 0.45);
 }
 
-
-/* Modal Content/Box */
-
-.modal-content {
-    background-color: #fefefe;
-    margin: 15% auto;
-    width: 200px;
-    /* 15% from the top and centered */
-    padding: 20px;
-    border: 1px solid #888;
-    /* Could be more or less, depending on screen size */
+.gano-modal-content {
+    background-color: #fffaf2;
+    margin: 10vh auto;
+    width: min(320px, calc(100vw - 2rem));
+    padding: 1.25rem 1.25rem 1.5rem;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
 }
-
-
-/* The Close Button */
-
-.close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.close:hover,
-.close:focus {
-    color: black;
-    text-decoration: none;
-    cursor: pointer;
+.gano-modal-title {
+    margin: 0;
+    font-weight: 700;
+    color: #4a1a12;
 }
