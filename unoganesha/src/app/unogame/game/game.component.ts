@@ -39,6 +39,7 @@ export class GameComponent implements OnInit, OnDestroy {
   wrongCard = false;
   isStartGame = false;
   winner: 'human' | 'computer' | null = null;
+  history: string[] = [];
 
   constructor(public lang: LanguageService) { }
 
@@ -48,6 +49,7 @@ export class GameComponent implements OnInit, OnDestroy {
         this.computerPlay();
       }
     });
+    this.startGame();
   }
 
   ngOnDestroy(): void {
@@ -87,6 +89,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.cardSelectIndex = -1;
     this.wrongCard = false;
     this.winner = null;
+    this.history = [];
   }
 
   initCards() {
@@ -147,19 +150,58 @@ export class GameComponent implements OnInit, OnDestroy {
   pickCard() { /* talon click - no-op */ }
 
   passCardFromHuman() {
-    if (!this.realplayer || this.winner || this.showPickColor) return;
+    if (this.winner || this.showPickColor) return;
+    if (!this.realplayer) {
+      if (!this.computerThinking) { this.realplayer = true; } else { return; }
+    }
     this.takeCardNoChoice(this.player1);
     this.wrongCard = false;
     this.cardSelectIndex = -1;
+    this.addHistory('human', this.lang.t('drew_card'));
     this.changeUser(false);
   }
 
   backSideTalonEvent(event: boolean) { this.showback = event; }
   putCardPlayer1Event(_selectCard: ICardUno) { }
 
+  private addHistory(actor: 'human' | 'computer', text: string) {
+    const who = actor === 'human' ? this.lang.t('human') : this.lang.t('computer');
+    this.history.unshift(`${who}: ${text}`);
+    if (this.history.length > 10) this.history.pop();
+  }
+
+  private figureName(f: FigureUno): string {
+    if (f <= 9) return String(f);
+    switch (f) {
+      case FigureUno.PLUS2: return '+2';
+      case FigureUno.INV: return this.lang.lang === 'fr' ? 'Inversion' : 'Reverse';
+      case FigureUno.PASSE: return this.lang.lang === 'fr' ? 'Passe' : 'Skip';
+      case FigureUno.JOKER: return this.lang.lang === 'fr' ? 'Joker' : 'Wild';
+      case FigureUno.PLUS4: return '+4';
+      default: return String(f);
+    }
+  }
+
+  private colorName(c: ColorUno): string {
+    const fr = this.lang.lang === 'fr';
+    switch (c) {
+      case ColorUno.Blue: return fr ? 'Bleu' : 'Blue';
+      case ColorUno.Red: return fr ? 'Rouge' : 'Red';
+      case ColorUno.Green: return fr ? 'Vert' : 'Green';
+      case ColorUno.Yellow: return fr ? 'Jaune' : 'Yellow';
+      default: return '';
+    }
+  }
+
+  private cardLabel(card: ICardUno): string {
+    const fig = this.figureName(card.figure);
+    if (card.figure === this.figureUno.JOKER || card.figure === this.figureUno.PLUS4) return fig;
+    return `${this.colorName(card.color)} ${fig}`;
+  }
+
   private finishIfWinner() {
-    if (this.player1.length === 0) { this.winner = 'human'; this.isStartGame = true; return true; }
-    if (this.player2.length === 0) { this.winner = 'computer'; this.isStartGame = true; return true; }
+    if (this.player1.length === 0) { this.winner = 'human'; this.isStartGame = true; this.addHistory('human', this.lang.t('you_win')); return true; }
+    if (this.player2.length === 0) { this.winner = 'computer'; this.isStartGame = true; this.addHistory('computer', this.lang.t('you_lose')); return true; }
     return false;
   }
 
@@ -169,6 +211,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.cardTalon.push(cardRemove);
     this.changeTalon.next(cardRemove);
     playerCards.splice(index, 1);
+    this.addHistory(this.realplayer ? 'human' : 'computer', `${this.lang.t('played')} ${this.cardLabel(cardRemove)}`);
 
     if (this.finishIfWinner()) return;
 
@@ -238,8 +281,11 @@ export class GameComponent implements OnInit, OnDestroy {
   private scheduleComputerReplay() {
     if (this.winner) return;
     setTimeout(() => {
-      if (!this.realplayer && !this.winner && this.isStartGame) this.computerPlay();
-    }, 600);
+      if (!this.realplayer && !this.winner && this.isStartGame) {
+        if (this.computerThinking) { this.scheduleComputerReplay(); return; }
+        this.changePlayer.next(false);
+      }
+    }, 700);
   }
 
   changeScore(card: ICardUno, player1 = true) {
@@ -316,6 +362,7 @@ export class GameComponent implements OnInit, OnDestroy {
         this.cardRemoveEvent(selected.index, this.player2);
       } else {
         this.takeCardNoChoice(this.player2);
+        this.addHistory('computer', this.lang.t('drew_card'));
         this.changeUser(true);
       }
     } finally {
@@ -332,6 +379,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (this.cardTalon.length === 0) return;
     this.cardTalon[this.cardTalon.length - 1].color = color;
     this.showPickColor = false;
+    this.addHistory('human', `${this.lang.t('chose_color')} ${this.colorName(color)}`);
     if (this.pendingJoker) {
       this.pendingJoker = false;
       this.changeUser(false);
@@ -345,6 +393,7 @@ export class GameComponent implements OnInit, OnDestroy {
     const hand = this.player2;
     const best = this.chooseBestColor(hand);
     this.cardTalon[this.cardTalon.length - 1].color = best;
+    this.addHistory('computer', `${this.lang.t('chose_color')} ${this.colorName(best)}`);
   }
 
   firstTimeNoPlayer() {
@@ -367,7 +416,15 @@ export class GameComponent implements OnInit, OnDestroy {
   get isSelectedCard() { return this.cardSelectIndex > -1; }
 
   selectCardPlayer1Index(indexCardPlayer: number) {
-    if (!this.realplayer || this.winner || this.showPickColor) return;
+    if (this.winner || this.showPickColor) return;
+    if (!this.realplayer) {
+      if (!this.computerThinking) {
+        // recovery from stuck state
+        this.realplayer = true;
+      } else {
+        return;
+      }
+    }
     this.wrongCard = false;
     if (this.cardSelectIndex === indexCardPlayer) {
       this.cardSelectIndex = -1;
