@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ColorUno } from '../Enum/color';
 import { FigureUno } from '../Enum/figure';
 import { ICardUno } from '../Model/carduno';
@@ -7,6 +7,7 @@ import { ICardUno } from '../Model/carduno';
     selector: 'uno-playcard',
     templateUrl: './playcard.component.html',
     styleUrls: ['./playcard.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PlaycardComponent implements OnInit {
