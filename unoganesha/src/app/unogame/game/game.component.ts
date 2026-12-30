@@ -164,10 +164,17 @@ export class GameComponent implements OnInit, OnDestroy {
   backSideTalonEvent(event: boolean) { this.showback = event; }
   putCardPlayer1Event(_selectCard: ICardUno) { }
 
+  private timeStamp(): string {
+    const d = new Date();
+    const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+    const cc = String(Math.floor(d.getMilliseconds() / 10)).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${cc}`;
+  }
+
   private addHistory(actor: 'human' | 'computer', text: string) {
     const who = actor === 'human' ? this.lang.t('human') : this.lang.t('computer');
-    this.history.unshift(`${who}: ${text}`);
-    if (this.history.length > 10) this.history.pop();
+    const entry = `[${this.timeStamp()}] ${who}: ${text}`;
+    this.history = [entry, ...this.history].slice(0, 12);
   }
 
   private figureName(f: FigureUno): string {
@@ -406,7 +413,7 @@ export class GameComponent implements OnInit, OnDestroy {
     }
   }
 
-  selectPickCard() { this.player1CheckCard(); }
+  selectPickCard() { /* kept for compat; direct play used */ }
   unSelectCard() { }
 
   checkSelectCard(indexCardPlayer: number) {
@@ -416,6 +423,10 @@ export class GameComponent implements OnInit, OnDestroy {
   get isSelectedCard() { return this.cardSelectIndex > -1; }
 
   selectCardPlayer1Index(indexCardPlayer: number) {
+    this.playCard(indexCardPlayer);
+  }
+
+  playCard(indexCardPlayer: number) {
     if (this.winner || this.showPickColor) return;
     if (!this.realplayer) {
       if (!this.computerThinking) {
@@ -425,28 +436,33 @@ export class GameComponent implements OnInit, OnDestroy {
         return;
       }
     }
+    if (indexCardPlayer < 0 || indexCardPlayer >= this.player1.length) return;
     this.wrongCard = false;
-    if (this.cardSelectIndex === indexCardPlayer) {
-      this.cardSelectIndex = -1;
-    } else {
-      this.cardSelectIndex = indexCardPlayer;
-    }
-  }
+    this.cardSelectIndex = indexCardPlayer;
 
-  player1CheckCard() {
-    if (this.cardSelectIndex < 0 || this.winner || !this.realplayer) return;
     const data: ICardUno = { ...this.player1[this.cardSelectIndex] };
     const lastCard: ICardUno = { ...this.lastCardTalon() };
-    this.wrongCard = false;
 
     if (this.player1.length > 2) this.isSayuno = false;
 
     if (this.canPlay(data, lastCard)) {
       this.cardRemoveEvent(this.cardSelectIndex, this.player1);
       this.cardSelectIndex = -1;
+      this.wrongCard = false;
     } else {
       this.wrongCard = true;
+      const badIndex = indexCardPlayer;
+      setTimeout(() => {
+        if (this.cardSelectIndex === badIndex) {
+          this.wrongCard = false;
+          this.cardSelectIndex = -1;
+        }
+      }, 650);
     }
+  }
+
+  player1CheckCard() {
+    if (this.cardSelectIndex >= 0) this.playCard(this.cardSelectIndex);
   }
 
   get selectColor(): ColorUno {
