@@ -30,6 +30,7 @@ export class GameComponent implements OnInit, OnDestroy {
   showPickColor = false;
   pendingJoker = false;
   private computerThinking = false;
+  private pendingComputerReplay = false;
 
   score_player1 = 0;
   score_player2 = 0;
@@ -70,6 +71,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.isStartGame = false;
     this.winner = null;
     this.computerThinking = false;
+    this.pendingComputerReplay = false;
   }
 
   private resetState() {
@@ -83,6 +85,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.showPickColor = false;
     this.pendingJoker = false;
     this.computerThinking = false;
+    this.pendingComputerReplay = false;
     this.score_player1 = 0;
     this.score_player2 = 0;
     this.cardSelect = undefined;
@@ -152,7 +155,7 @@ export class GameComponent implements OnInit, OnDestroy {
   passCardFromHuman() {
     if (this.winner || this.showPickColor) return;
     if (!this.realplayer) {
-      if (!this.computerThinking) { this.realplayer = true; } else { return; }
+      if (!this.computerThinking && !this.pendingComputerReplay) { this.realplayer = true; } else { return; }
     }
     this.takeCardNoChoice(this.player1);
     this.wrongCard = false;
@@ -287,7 +290,9 @@ export class GameComponent implements OnInit, OnDestroy {
 
   private scheduleComputerReplay() {
     if (this.winner) return;
+    this.pendingComputerReplay = true;
     setTimeout(() => {
+      this.pendingComputerReplay = false;
       if (!this.realplayer && !this.winner && this.isStartGame) {
         if (this.computerThinking) { this.scheduleComputerReplay(); return; }
         this.changePlayer.next(false);
@@ -429,13 +434,14 @@ export class GameComponent implements OnInit, OnDestroy {
   playCard(indexCardPlayer: number) {
     if (this.winner || this.showPickColor) return;
     if (!this.realplayer) {
-      if (!this.computerThinking) {
+      if (!this.computerThinking && !this.pendingComputerReplay) {
         // recovery from stuck state
         this.realplayer = true;
       } else {
         return;
       }
     }
+    if (this.realplayer && !this.showPickColor && !this.hasPlayableCard) { return; }
     if (indexCardPlayer < 0 || indexCardPlayer >= this.player1.length) return;
     this.wrongCard = false;
     this.cardSelectIndex = indexCardPlayer;
@@ -471,6 +477,12 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   get isComputerThinking(): boolean {
-    return this.computerThinking;
+    return this.computerThinking || this.pendingComputerReplay;
+  }
+
+  get hasPlayableCard(): boolean {
+    const last = this.lastCardTalon();
+    if (!last || this.player1.length === 0) return false;
+    return this.player1.some(c => this.canPlay(c, last));
   }
 }
