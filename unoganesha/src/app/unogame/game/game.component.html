@@ -127,11 +127,11 @@
                     <div class="player-status player-status-human" *ngIf="realplayer && !winner">{{ lang.t('ready_player') }}</div>
                 </div>
 
-                <div class="hand-grid" *ngIf="!winner" [class.hand-disabled]="realplayer && !showPickColor && !hasPlayableCard">
+                <div class="hand-grid" *ngIf="!winner">
                     <ng-container *ngFor="let card of player1; let i = index">
-                        <div class="hand-card" [class.hand-card-selected]="checkSelectCard(i) && wrongCard" [class.hand-card-blocked]="realplayer && !showPickColor && !hasPlayableCard" (click)="playCard(i)">
+                        <div class="hand-card" [class.hand-card-selected]="checkSelectCard(i) && wrongCard" [class.hand-card-blocked]="realplayer && !showPickColor && !canPlayThisCard(card)" (click)="playCard(i)">
                             <uno-playcard [showBackSide]="false" [colorUnoSelect]="selectColor" [card]="card" (putCardEvent)="putCardPlayer1Event($event)"></uno-playcard>
-                            <button type="button" class="card-play-btn" (click)="playCard(i); $event.stopPropagation()" [disabled]="!realplayer || showPickColor || (realplayer && !hasPlayableCard)" [attr.aria-label]="lang.t('play_this_card')" [attr.title]="lang.t('play_this_card')">
+                            <button type="button" class="card-play-btn" (click)="playCard(i); $event.stopPropagation()" [disabled]="!realplayer || showPickColor || !canPlayThisCard(card)" [attr.aria-label]="lang.t('play_this_card')" [attr.title]="lang.t('play_this_card')">
                                 <i class="fas fa-hand-pointer"></i>
                             </button>
                         </div>

@@ -274,7 +274,7 @@ $card-black: #1e1916;
 .no-play-msg { color: #ffd28a; font-size: 0.9rem; font-weight: 600; }
 
 .hand-disabled { opacity: 0.82; }
-.hand-card-blocked { cursor: not-allowed; filter: grayscale(0.35) brightness(0.9); }
+.hand-card-blocked { cursor: not-allowed; filter: grayscale(0.35) brightness(0.9); pointer-events: none; }
 .hand-card-blocked:hover { transform: none; }
 .hand-card-blocked .card-play-btn { display: none; }
 

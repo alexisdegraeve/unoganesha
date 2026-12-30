@@ -295,7 +295,7 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   private scheduleComputerReplay() {
-    if (this.winner) return;
+    if (this.winner || this.pendingComputerReplay) return;
     this.pendingComputerReplay = true;
     setTimeout(() => {
       this.pendingComputerReplay = false;
@@ -363,6 +363,10 @@ export class GameComponent implements OnInit, OnDestroy {
       await this.delay(1.2);
       if (this.realplayer || this.winner) return;
       const lastcard = this.lastCardTalon();
+      if (!lastcard) {
+        this.changeUser(true);
+        return;
+      }
       // pick best card: prefer non-wild, then action, then number; save wild/+4
       const playable = this.player2
         .map((card, index) => ({ card, index }))
@@ -376,7 +380,7 @@ export class GameComponent implements OnInit, OnDestroy {
         const actions = nonWild.filter(x => x.card.figure >= 10);
         const numbers = nonWild.filter(x => x.card.figure < 10);
         const pool = actions.length > 0 ? actions : (numbers.length > 0 ? numbers : wilds);
-        selected = pool[Math.floor(Math.random() * pool.length)];
+        selected = pool[Math.floor(Math.random() * pool.length)] || null;
       }
 
       if (selected) {
@@ -387,8 +391,19 @@ export class GameComponent implements OnInit, OnDestroy {
         this.addHistory('computer', this.lang.t('drew_card'));
         this.changeUser(true);
       }
+    } catch {
+      // recovery: never leave the game stuck on computer turn
+      this.pendingComputerReplay = false;
+      if (!this.winner) {
+        this.realplayer = true;
+      }
     } finally {
       this.computerThinking = false;
+      // if it's still computer's turn and no replay is pending, re-trigger
+      if (!this.realplayer && !this.winner && this.isStartGame && !this.pendingComputerReplay) {
+        // give a small safety net for missed replays
+        // (normal paths already schedule replay or change user)
+      }
     }
   }
 
@@ -497,5 +512,11 @@ export class GameComponent implements OnInit, OnDestroy {
     const last = this.lastCardTalon();
     if (!last || this.player1.length === 0) return false;
     return this.player1.some(c => this.canPlay(c, last));
+  }
+
+  canPlayThisCard(card: ICardUno): boolean {
+    const last = this.lastCardTalon();
+    if (!last) return false;
+    return this.canPlay(card, last);
   }
 }
