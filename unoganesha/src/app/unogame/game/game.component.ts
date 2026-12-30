@@ -1,4 +1,4 @@
-﻿import { Component, OnDestroy, OnInit } from '@angular/core';
+﻿import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, Subscription } from 'rxjs';
 import { ColorUno } from 'src/app/unocommon/Enum/color';
 import { FigureUno } from 'src/app/unocommon/Enum/figure';
@@ -44,7 +44,7 @@ export class GameComponent implements OnInit, OnDestroy {
   winner: 'human' | 'computer' | null = null;
   history: string[] = [];
 
-  constructor(public lang: LanguageService, private gameService: GameService) { }
+  constructor(public lang: LanguageService, private gameService: GameService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.sub = this.changePlayer.subscribe((realplayer) => {
@@ -161,7 +161,12 @@ export class GameComponent implements OnInit, OnDestroy {
   passCardFromHuman() {
     if (this.winner || this.showPickColor) return;
     if (!this.realplayer) {
-      if (!this.computerThinking && !this.pendingComputerReplay) { this.realplayer = true; } else { return; }
+      // recovery: unblock stuck computer turn
+      this.computerThinking = false;
+      this.pendingComputerReplay = false;
+      this.realplayer = true;
+      this.cdr.detectChanges();
+      return;
     }
     this.takeCardNoChoice(this.player1);
     this.wrongCard = false;
@@ -297,6 +302,7 @@ export class GameComponent implements OnInit, OnDestroy {
   private scheduleComputerReplay() {
     if (this.winner || this.pendingComputerReplay) return;
     this.pendingComputerReplay = true;
+    this.cdr.detectChanges();
     setTimeout(() => {
       this.pendingComputerReplay = false;
       if (!this.realplayer && !this.winner && this.isStartGame) {
@@ -305,7 +311,10 @@ export class GameComponent implements OnInit, OnDestroy {
           this.scheduleComputerReplay();
           return;
         }
+        this.cdr.detectChanges();
         void this.computerPlay();
+      } else {
+        this.cdr.detectChanges();
       }
     }, 700);
   }
@@ -356,63 +365,82 @@ export class GameComponent implements OnInit, OnDestroy {
     return best;
   }
 
-  async computerPlay() {
+  computerPlay() {
     if (this.computerThinking || this.realplayer || this.winner || !this.isStartGame) return;
     this.computerThinking = true;
-    try {
-      await this.delay(1.2);
-      if (this.realplayer || this.winner) return;
-      const lastcard = this.lastCardTalon();
-      if (!lastcard) {
-        this.changeUser(true);
-        return;
-      }
-      // pick best card: prefer non-wild, then action, then number; save wild/+4
-      const playable = this.player2
-        .map((card, index) => ({ card, index }))
-        .filter(x => this.canPlay(x.card, lastcard));
-
-      let selected: { card: ICardUno; index: number } | null = null;
-      if (playable.length > 0) {
-        const nonWild = playable.filter(x => x.card.figure !== this.figureUno.JOKER && x.card.figure !== this.figureUno.PLUS4);
-        const wilds = playable.filter(x => x.card.figure === this.figureUno.JOKER || x.card.figure === this.figureUno.PLUS4);
-        // prefer action cards that hurt/skip, then normal, keep wilds last
-        const actions = nonWild.filter(x => x.card.figure >= 10);
-        const numbers = nonWild.filter(x => x.card.figure < 10);
-        const pool = actions.length > 0 ? actions : (numbers.length > 0 ? numbers : wilds);
-        selected = pool[Math.floor(Math.random() * pool.length)] || null;
-      }
-
-      if (selected) {
-        selected.card.showBack = false;
-        this.cardRemoveEvent(selected.index, this.player2);
-      } else {
-        this.takeCardNoChoice(this.player2);
-        this.addHistory('computer', this.lang.t('drew_card'));
-        this.changeUser(true);
-      }
-    } catch {
-      // recovery: never leave the game stuck on computer turn
-      this.pendingComputerReplay = false;
-      if (!this.winner) {
+    this.cdr.detectChanges();
+    const safety = setTimeout(() => {
+      if (this.computerThinking && !this.realplayer && !this.winner && this.isStartGame) {
+        this.computerThinking = false;
+        this.pendingComputerReplay = false;
         this.realplayer = true;
+        this.cdr.detectChanges();
       }
-    } finally {
-      this.computerThinking = false;
-      // if it's still computer's turn and no replay is pending, re-trigger
-      if (!this.realplayer && !this.winner && this.isStartGame && !this.pendingComputerReplay) {
-        // give a small safety net for missed replays
-        // (normal paths already schedule replay or change user)
+    }, 5000);
+
+    setTimeout(() => {
+      try {
+        if (this.realplayer || this.winner) return;
+        const lastcard = this.lastCardTalon();
+        if (!lastcard) {
+          this.changeUser(true);
+          return;
+        }
+        const playable = this.player2
+          .map((card, index) => ({ card, index }))
+          .filter(x => this.canPlay(x.card, lastcard));
+
+        let selected: { card: ICardUno; index: number } | null = null;
+        if (playable.length > 0) {
+          const nonWild = playable.filter(x => x.card.figure !== this.figureUno.JOKER && x.card.figure !== this.figureUno.PLUS4);
+          const wilds = playable.filter(x => x.card.figure === this.figureUno.JOKER || x.card.figure === this.figureUno.PLUS4);
+          const actions = nonWild.filter(x => x.card.figure >= 10);
+          const numbers = nonWild.filter(x => x.card.figure < 10);
+          const pool = actions.length > 0 ? actions : (numbers.length > 0 ? numbers : wilds);
+          selected = pool[Math.floor(Math.random() * pool.length)] || null;
+        }
+
+        if (selected) {
+          selected.card.showBack = false;
+          this.cardRemoveEvent(selected.index, this.player2);
+        } else {
+          this.takeCardNoChoice(this.player2);
+          this.addHistory('computer', this.lang.t('drew_card'));
+          this.changeUser(true);
+        }
+      } catch {
+        this.pendingComputerReplay = false;
+        if (!this.winner) {
+          this.realplayer = true;
+        }
+      } finally {
+        clearTimeout(safety);
+        this.computerThinking = false;
+        if (!this.realplayer && !this.winner && this.isStartGame && !this.pendingComputerReplay) {
+          this.realplayer = true;
+        }
+        this.cdr.detectChanges();
       }
-    }
+    }, 1200);
+  }
+
+  private endComputerTurn() {
+    this.pendingComputerReplay = false;
+    this.computerThinking = false;
+    this.realplayer = true;
+    this.cdr.detectChanges();
   }
 
   changeUser(next: boolean) {
     if (next) {
       this.pendingComputerReplay = false;
+      this.computerThinking = false;
     }
     this.realplayer = next;
-    this.changePlayer.next(this.realplayer);
+    this.cdr.detectChanges();
+    if (!next) {
+      this.changePlayer.next(this.realplayer);
+    }
   }
 
   colorChoose(color: ColorUno) {
