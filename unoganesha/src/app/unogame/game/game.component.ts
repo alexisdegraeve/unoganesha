@@ -4,6 +4,7 @@ import { ColorUno } from 'src/app/unocommon/Enum/color';
 import { FigureUno } from 'src/app/unocommon/Enum/figure';
 import { ICardUno } from 'src/app/unocommon/Model/carduno';
 import { LanguageService } from 'src/app/unocommon/language.service';
+import { GameService } from 'src/app/unocommon/game.service';
 
 @Component({
     selector: 'uno-game',
@@ -25,6 +26,7 @@ export class GameComponent implements OnInit, OnDestroy {
   changePlayer = new Subject<boolean>();
   changeTalon = new Subject<ICardUno>();
   private sub?: Subscription;
+  private restartSub?: Subscription;
 
   isSayuno = false;
   showPickColor = false;
@@ -42,7 +44,7 @@ export class GameComponent implements OnInit, OnDestroy {
   winner: 'human' | 'computer' | null = null;
   history: string[] = [];
 
-  constructor(public lang: LanguageService) { }
+  constructor(public lang: LanguageService, private gameService: GameService) { }
 
   ngOnInit(): void {
     this.sub = this.changePlayer.subscribe((realplayer) => {
@@ -50,11 +52,15 @@ export class GameComponent implements OnInit, OnDestroy {
         this.computerPlay();
       }
     });
+    this.restartSub = this.gameService.restart$.subscribe(() => {
+      this.startGame();
+    });
     this.startGame();
   }
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.restartSub?.unsubscribe();
   }
 
   startGame(): void {
@@ -294,8 +300,12 @@ export class GameComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.pendingComputerReplay = false;
       if (!this.realplayer && !this.winner && this.isStartGame) {
-        if (this.computerThinking) { this.scheduleComputerReplay(); return; }
-        this.changePlayer.next(false);
+        if (this.computerThinking) {
+          // computerPlay is still running; wait for it to finish then replay
+          this.scheduleComputerReplay();
+          return;
+        }
+        void this.computerPlay();
       }
     }, 700);
   }
@@ -383,6 +393,9 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   changeUser(next: boolean) {
+    if (next) {
+      this.pendingComputerReplay = false;
+    }
     this.realplayer = next;
     this.changePlayer.next(this.realplayer);
   }

@@ -1,12 +1,6 @@
 ﻿<uno-header></uno-header>
 <div class="container-fluid page-shell game-page">
     <div class="game-toolbar">
-        <div class="game-toolbar-left">
-            <button type="button" class="btn gano-btn-primary" (click)="startGame()">
-                <i class="fas fa-rotate-right me-2"></i>{{ lang.t('play') }}
-            </button>
-        </div>
-
         <div class="turn-indicator" *ngIf="isStartGame && !winner" aria-live="polite">
             <span class="turn-dot" [class.turn-dot-human]="realplayer" [class.turn-dot-computer]="!realplayer"></span>
             <span class="turn-label">{{ realplayer ? lang.t('your_turn') : (isComputerThinking ? lang.t('im_playing') : lang.t('computer_turn')) }}</span>

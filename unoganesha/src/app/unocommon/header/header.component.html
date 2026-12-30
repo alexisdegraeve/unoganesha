@@ -24,6 +24,11 @@
                         <i class="fas fa-play-circle me-2"></i>{{ lang.t('game') }}
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link gano-nav-action" href="#" (click)="newGame($event)">
+                        <i class="fas fa-rotate-right me-2"></i>{{ lang.t('play') }}
+                    </a>
+                </li>
                 <li class="nav-item ms-lg-3">
                     <button class="btn btn-sm lang-toggle" (click)="lang.toggle()" [attr.aria-label]="lang.lang === 'en' ? 'Switch to French' : 'Passer en anglais'">
                         <span [class.active-lang]="lang.lang === 'en'">EN</span>
