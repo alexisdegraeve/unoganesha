@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ggrad" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="20%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFEB3B"/>
+    </linearGradient>
+  </defs>
+  <text x="32" y="52" text-anchor="middle" font-family="Arial Black, 'Segoe UI Black', Impact, sans-serif" font-weight="900" font-size="60" fill="url(#ggrad)" stroke="#1a1a1a" stroke-width="3" paint-order="stroke fill" stroke-linejoin="round">G</text>
+</svg>

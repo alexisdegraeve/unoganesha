@@ -53,92 +53,96 @@
     </div>
 
     <div *ngIf="this.isStartGame" class="game-board">
-        <div class="opponent-area" [class.area-active]="!realplayer && !winner">
-            <div class="player-badge">
-                <div class="uno-avatar" [class.avatar-active-computer]="!realplayer && !winner"><i class="fa fa-robot"></i></div>
-                <div class="player-meta">
-                    <span class="uno-name" [class.name-active-computer]="!realplayer && !winner">{{ lang.t('computer') }}</span>
-                    <span class="uno-score">{{ lang.t('score') }}: {{ score_player2 }}</span>
+        <div class="play-zone">
+            <div class="opponent-area" [class.area-active]="!realplayer && !winner">
+                <div class="player-badge">
+                    <div class="uno-avatar" [class.avatar-active-computer]="!realplayer && !winner"><i class="fa-solid fa-display"></i></div>
+                    <div class="player-meta">
+                        <span class="uno-name" [class.name-active-computer]="!realplayer && !winner">{{ lang.t('computer') }}</span>
+                        <span class="uno-score">{{ lang.t('score') }}: {{ score_player2 }}</span>
+                    </div>
+                    <div class="player-status" *ngIf="!realplayer && !winner">
+                        <span class="thinking-dot" *ngIf="isComputerThinking"></span>{{ isComputerThinking ? lang.t('im_playing') : lang.t('computer_turn') }}
+                    </div>
+                    <div class="uno-pill" *ngIf="player2.length === 1 && !winner">UNO!</div>
                 </div>
-                <div class="player-status" *ngIf="!realplayer && !winner">
-                    <span class="thinking-dot" *ngIf="isComputerThinking"></span>{{ isComputerThinking ? lang.t('im_playing') : lang.t('computer_turn') }}
-                </div>
-                <div class="uno-pill" *ngIf="player2.length === 1 && !winner">UNO!</div>
-            </div>
-            <div class="opponent-hand" aria-label="Computer hand">
-                <div class="opponent-card-back" *ngFor="let c of player2; let i = index">
-                    <div class="opponent-card-scale">
-                        <uno-playcard [showBackSide]="true" [card]="c"></uno-playcard>
+                <div class="opponent-hand" aria-label="Computer hand">
+                    <div class="opponent-card-back" *ngFor="let c of player2; let i = index">
+                        <div class="opponent-card-scale">
+                            <uno-playcard [showBackSide]="true" [card]="c"></uno-playcard>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="table-area">
-            <div class="talon-panel">
-                <div class="talon-label">{{ lang.t('talon') }}</div>
-                <div class="color-indicator">
-                    <span>{{ lang.t('color_selected') }}</span>
-                    <span class="color-dot"
-                        [class.dot-yellow]="selectColor==colorUno.Yellow"
-                        [class.dot-red]="selectColor==colorUno.Red"
-                        [class.dot-blue]="selectColor==colorUno.Blue"
-                        [class.dot-green]="selectColor==colorUno.Green"></span>
-                </div>
-                <div class="talon-row">
-                    <div class="talon-card-wrap">
-                        <ng-container *ngIf="lastCardTalon()">
-                            <uno-playcard [colorUnoSelect]="selectColor" [card]="lastCardTalon()" (backSideEvent)="backSideTalonEvent($event)" [showBackSide]="showback"></uno-playcard>
-                        </ng-container>
-                    </div>
-                    <div class="talon-actions" *ngIf="!winner">
-                        <button type="button" class="btn gano-btn-ghost talon-draw-btn" (click)="passCardFromHuman()" [disabled]="!realplayer || showPickColor">
-                            <i class="fas fa-hand-paper me-2"></i>{{ lang.t('draw_btn') }}
-                        </button>
-                        <div class="talon-draw-hint">{{ lang.t('draw_hint') }}</div>
-                    </div>
-                </div>
-                <div class="pickcolor-wrap" *ngIf="showPickColor">
-                    <p class="pickcolor-label">{{ lang.t('choose_color') }}</p>
-                    <div class="pickcolor-inline">
-                        <button type="button" class="pickcolor-btn pickcolor-green" (click)="colorChoose(colorUno.Green)" aria-label="Green"></button>
-                        <button type="button" class="pickcolor-btn pickcolor-yellow" (click)="colorChoose(colorUno.Yellow)" aria-label="Yellow"></button>
-                        <button type="button" class="pickcolor-btn pickcolor-blue" (click)="colorChoose(colorUno.Blue)" aria-label="Blue"></button>
-                        <button type="button" class="pickcolor-btn pickcolor-red" (click)="colorChoose(colorUno.Red)" aria-label="Red"></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="player-area" [class.area-disabled]="!realplayer || !!winner">
-            <div class="player-badge">
-                <div class="uno-avatar uno-avatar-human" [class.avatar-active-human]="realplayer && !winner"><i class="fa fa-user"></i></div>
-                <div class="player-meta">
-                    <span class="uno-name" [class.name-active-human]="realplayer && !winner">{{ lang.t('human') }}</span>
-                    <span class="uno-score">{{ lang.t('score') }}: {{ score_player1 }}</span>
-                </div>
-                <div class="player-status player-status-human" *ngIf="realplayer && !winner">{{ lang.t('ready_player') }}</div>
             </div>
 
-            <div class="hand-grid" *ngIf="!winner">
-                <ng-container *ngFor="let card of player1; let i = index">
-                    <div class="hand-card" [class.hand-card-selected]="checkSelectCard(i) && wrongCard" (click)="playCard(i)">
-                        <uno-playcard [showBackSide]="false" [colorUnoSelect]="selectColor" [card]="card" (putCardEvent)="putCardPlayer1Event($event)"></uno-playcard>
-                        <button type="button" class="card-play-btn" (click)="playCard(i); $event.stopPropagation()" [disabled]="!realplayer || showPickColor" [attr.aria-label]="lang.t('play_this_card')" [attr.title]="lang.t('play_this_card')">
-                            <i class="fas fa-hand-pointer"></i>
-                        </button>
+            <div class="table-area">
+                <div class="talon-panel">
+                    <div class="talon-label">{{ lang.t('talon') }}</div>
+                    <div class="color-indicator">
+                        <span>{{ lang.t('color_selected') }}</span>
+                        <span class="color-dot"
+                            [class.dot-yellow]="selectColor==colorUno.Yellow"
+                            [class.dot-red]="selectColor==colorUno.Red"
+                            [class.dot-blue]="selectColor==colorUno.Blue"
+                            [class.dot-green]="selectColor==colorUno.Green"></span>
                     </div>
-                </ng-container>
+                    <div class="talon-row">
+                        <div class="talon-card-wrap">
+                            <ng-container *ngIf="lastCardTalon()">
+                                <uno-playcard [colorUnoSelect]="selectColor" [card]="lastCardTalon()" (backSideEvent)="backSideTalonEvent($event)" [showBackSide]="showback"></uno-playcard>
+                            </ng-container>
+                        </div>
+                        <div class="talon-actions" *ngIf="!winner">
+                            <button type="button" class="btn gano-btn-ghost talon-draw-btn" (click)="passCardFromHuman()" [disabled]="!realplayer || showPickColor">
+                                <i class="fas fa-hand-paper me-2"></i>{{ lang.t('draw_btn') }}
+                            </button>
+                            <div class="talon-draw-hint">{{ lang.t('draw_hint') }}</div>
+                        </div>
+                    </div>
+                    <div class="pickcolor-wrap" *ngIf="showPickColor">
+                        <p class="pickcolor-label">{{ lang.t('choose_color') }}</p>
+                        <div class="pickcolor-inline">
+                            <button type="button" class="pickcolor-btn pickcolor-green" (click)="colorChoose(colorUno.Green)" aria-label="Green"></button>
+                            <button type="button" class="pickcolor-btn pickcolor-yellow" (click)="colorChoose(colorUno.Yellow)" aria-label="Yellow"></button>
+                            <button type="button" class="pickcolor-btn pickcolor-blue" (click)="colorChoose(colorUno.Blue)" aria-label="Blue"></button>
+                            <button type="button" class="pickcolor-btn pickcolor-red" (click)="colorChoose(colorUno.Red)" aria-label="Red"></button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="action-bar" *ngIf="!winner">
-                <button type="button" class="btn gano-btn-uno" (click)="sayUno()" *ngIf="player1.length==2 && !isSayuno">
-                    <i class="fas fa-bullhorn me-2"></i>{{ lang.t('uno_btn') }}
-                </button>
-                <span class="uno-said" *ngIf="player1.length==2 && isSayuno"><i class="fas fa-check-circle me-1"></i>UNO!</span>
-                <button type="button" class="btn gano-btn-ghost" (click)="passCardFromHuman()">{{ lang.t('skip_btn') }}</button>
-                <span class="wrong-card-msg" *ngIf="wrongCard"><i class="fas fa-exclamation-circle me-1"></i>{{ lang.t('wrong_card') }}</span>
-                <span class="play-hint"><i class="fas fa-mouse-pointer me-1"></i>{{ lang.t('play_hint') }}</span>
+            <div class="player-area" [class.area-disabled]="!realplayer || !!winner">
+                <div class="player-badge">
+                    <div class="uno-avatar uno-avatar-human" [class.avatar-active-human]="realplayer && !winner">
+                        <img src="assets/img/ganesha.svg" alt="Ganesha" class="avatar-ganesha-icon">
+                    </div>
+                    <div class="player-meta">
+                        <span class="uno-name" [class.name-active-human]="realplayer && !winner">{{ lang.t('human') }}</span>
+                        <span class="uno-score">{{ lang.t('score') }}: {{ score_player1 }}</span>
+                    </div>
+                    <div class="player-status player-status-human" *ngIf="realplayer && !winner">{{ lang.t('ready_player') }}</div>
+                </div>
+
+                <div class="hand-grid" *ngIf="!winner">
+                    <ng-container *ngFor="let card of player1; let i = index">
+                        <div class="hand-card" [class.hand-card-selected]="checkSelectCard(i) && wrongCard" (click)="playCard(i)">
+                            <uno-playcard [showBackSide]="false" [colorUnoSelect]="selectColor" [card]="card" (putCardEvent)="putCardPlayer1Event($event)"></uno-playcard>
+                            <button type="button" class="card-play-btn" (click)="playCard(i); $event.stopPropagation()" [disabled]="!realplayer || showPickColor" [attr.aria-label]="lang.t('play_this_card')" [attr.title]="lang.t('play_this_card')">
+                                <i class="fas fa-hand-pointer"></i>
+                            </button>
+                        </div>
+                    </ng-container>
+                </div>
+
+                <div class="action-bar" *ngIf="!winner">
+                    <button type="button" class="btn gano-btn-uno" (click)="sayUno()" *ngIf="player1.length==2 && !isSayuno">
+                        <i class="fas fa-bullhorn me-2"></i>{{ lang.t('uno_btn') }}
+                    </button>
+                    <span class="uno-said" *ngIf="player1.length==2 && isSayuno"><i class="fas fa-check-circle me-1"></i>UNO!</span>
+                    <button type="button" class="btn gano-btn-skip" (click)="passCardFromHuman()" [disabled]="!realplayer || showPickColor">{{ lang.t('skip_btn') }}</button>
+                    <span class="wrong-card-msg" *ngIf="wrongCard"><i class="fas fa-exclamation-circle me-1"></i>{{ lang.t('wrong_card') }}</span>
+                    <span class="play-hint"><i class="fas fa-mouse-pointer me-1"></i>{{ lang.t('play_hint') }}</span>
+                </div>
             </div>
         </div>
 

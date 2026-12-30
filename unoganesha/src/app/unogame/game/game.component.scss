@@ -35,7 +35,22 @@ $card-black: #1e1916;
     padding: 0.7rem 1.1rem;
     border-radius: 12px;
 }
-.gano-btn-ghost:hover { background: rgba(255,255,255,0.16); color: #fff; }
+.gano-btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.16); color: #fff; }
+.gano-btn-ghost:disabled { opacity: 0.45; }
+
+.gano-btn-skip {
+    background: #ff9800;
+    color: #2b1608;
+    border: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.16);
+    white-space: nowrap;
+}
+.gano-btn-skip:hover:not(:disabled) { background: #ffb74d; color: #2b1608; transform: translateY(-1px); }
+.gano-btn-skip:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
 
 .gano-btn-uno {
     background: transparent;
@@ -71,12 +86,20 @@ $card-black: #1e1916;
 
 .game-board { display: flex; flex-direction: column; gap: 1.25rem; }
 
+.play-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1fr) minmax(0, 1.3fr);
+    gap: 1rem;
+    align-items: stretch;
+}
+
 .opponent-area, .player-area {
     border-radius: 20px;
     padding: 1.25rem;
     border: 1px solid rgba(255,255,255,0.10);
     background: rgba(0,0,0,0.10);
     transition: background 0.25s ease, box-shadow 0.25s ease;
+    min-width: 0;
 }
 .area-active {
     background: rgba(0,0,0,0.16);
@@ -98,8 +121,15 @@ $card-black: #1e1916;
     background: rgba(255,255,255,0.1);
     color: #fff; font-size: 1.2rem;
     transition: all 0.2s ease;
+    overflow: hidden;
 }
-.uno-avatar-human { background: rgba(255,255,255,0.1); color: #fff; }
+.uno-avatar-human { background: rgba(255, 244, 214, 0.95); color: #fff; padding: 3px; }
+.avatar-ganesha-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
 .avatar-active-human { background: rgba(255,235,59,0.18); color: #ffeb3b; box-shadow: 0 0 0 2px rgba(255,235,59,0.25); }
 .avatar-active-computer { background: rgba(255,235,59,0.18); color: #ffeb3b; box-shadow: 0 0 0 2px rgba(255,235,59,0.25); }
 .player-meta { display: flex; flex-direction: column; }
@@ -121,7 +151,7 @@ $card-black: #1e1916;
 }
 @keyframes pulse { 0%,100%{opacity:.2; transform:scale(.8)} 50%{opacity:1; transform:scale(1)} }
 
-.opponent-hand { display: flex; gap: 0.5rem; flex-wrap: wrap; min-height: 2.5rem; align-items: flex-start; }
+.opponent-hand { display: flex; gap: 0.5rem; flex-wrap: wrap; min-height: 2.5rem; align-items: flex-start; justify-content: center; align-content: flex-start; }
 .opponent-card-back {
     width: 52px; height: 72px; border-radius: 8px;
     overflow: hidden;
@@ -137,14 +167,16 @@ $card-black: #1e1916;
     pointer-events: none;
 }
 
-.table-area { display: flex; justify-content: center; }
+.table-area { display: flex; justify-content: center; align-items: flex-start; }
 .talon-panel {
     display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
-    padding: 1rem 1.5rem;
+    padding: 1rem 1.25rem;
     border-radius: 20px;
     background: rgba(0,0,0,0.10);
     border: 1px solid rgba(255,255,255,0.08);
-    min-width: min(320px, 100%);
+    min-width: 0;
+    width: 100%;
+    max-width: 360px;
 }
 .talon-label {
     font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.2em;
@@ -163,7 +195,7 @@ $card-black: #1e1916;
 .talon-row { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; justify-content: center; }
 .talon-card-wrap { min-height: 10.5rem; display: flex; align-items: center; justify-content: center; }
 .talon-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
-.talon-draw-btn { white-space: nowrap; }
+.talon-draw-btn { white-space: nowrap; font-size: 0.85rem; padding: 0.5rem 0.9rem; }
 .talon-draw-hint { font-size: 0.75rem; color: rgba(255,255,255,0.6); padding-left: 0.25rem; }
 .pickcolor-wrap { margin-top: 0.25rem; }
 
@@ -218,11 +250,19 @@ $card-black: #1e1916;
 .wrong-card-msg { color: #ffd7d7; font-size: 0.9rem; }
 .uno-said { color: #ffeb3b; font-weight: 700; font-size: 0.9rem; }
 
+@media (max-width: 992px) {
+    .play-zone {
+        grid-template-columns: 1fr;
+    }
+    .table-area { align-items: center; }
+    .talon-panel { max-width: 100%; }
+}
+
 @media (max-width: 768px) {
     .game-toolbar { flex-direction: column; align-items: flex-start; }
     .player-status { margin-left: 0; width: 100%; }
-    .action-bar { flex-direction: column; align-items: stretch; }
-    .action-bar .btn { width: 100%; }
+    .action-bar { flex-direction: column; align-items: flex-start; }
+    .action-bar .btn { width: auto; }
     .hand-grid { gap: 0.6rem; }
     .hand-card { padding: 2px; }
     .card-play-btn { opacity: 1; transform: translate(-50%, 0); width: 34px; height: 34px; bottom: -8px; }
