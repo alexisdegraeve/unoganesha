@@ -81,6 +81,13 @@ $card-black: #1e1916;
 .result-icon { font-size: 1.8rem; line-height: 1; }
 .result-icon-win { color: #ffeb3b; }
 .result-icon-lose { color: #ffeb3b; flex-shrink: 0; }
+.result-ganesha-icon {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+}
 .result-title { font-weight: 700; font-size: 1.05rem; color: #fff; }
 .result-sub { font-size: 0.85rem; color: rgba(255,255,255,0.78); }
 
